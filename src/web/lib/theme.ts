@@ -5,6 +5,7 @@ import {
   subscribeDesktopPreferences,
   type DesktopPreferences,
 } from './desktop';
+import { chinese, platform } from './platform';
 import { analyticsForCurrentSession } from './analytics';
 
 type Theme = 'light' | 'dark';
@@ -12,6 +13,7 @@ type ThemePreference = Theme | 'system';
 
 const storageKey = 'nod.theme';
 const changeEvent = 'nod:theme';
+let platformTheme: Theme | undefined;
 let chosenTheme: Theme | undefined;
 let accountTheme: ThemePreference | undefined;
 let desktopTheme: Theme | undefined;
@@ -19,6 +21,7 @@ let desktopPreference: ThemePreference | undefined;
 let desktopPreferencesReady: Promise<DesktopPreferences | undefined> | undefined;
 
 function resolvedTheme(): Theme {
+  if (platformTheme) return platformTheme;
   const preference = desktopSettingsAvailable()
     ? (desktopTheme ?? chosenTheme)
     : (accountTheme ?? chosenTheme);
@@ -105,6 +108,25 @@ export function initializeTheme() {
   desktopPreference = undefined;
   if (desktopSettingsAvailable()) document.documentElement.dataset.desktop = 'true';
   const update = () => applyTheme(resolvedTheme());
+  const onTheme = (event: MessageEvent) => {
+    if (
+      !platform ||
+      event.source !== window.parent ||
+      !/^http:\/\/app\.demo\.localhost:\d+$/.test(event.origin) ||
+      event.origin !== window.location.ancestorOrigins?.[0] ||
+      event.data?.type !== 'assistant:theme'
+    )
+      return;
+    const value = event.data.theme;
+    if (value !== 'dark' && value !== 'light') return;
+    platformTheme = value;
+    update();
+  };
+  if (platform) {
+    document.documentElement.dataset.platform = 'n-agents';
+    document.documentElement.lang = chinese ? 'zh-CN' : 'en';
+    window.addEventListener('message', onTheme);
+  }
   chosenTheme = savedTheme();
   update();
   let active = true;
@@ -129,6 +151,7 @@ export function initializeTheme() {
   window.addEventListener('storage', storage);
   return () => {
     active = false;
+    window.removeEventListener('message', onTheme);
     unsubscribe();
     system?.removeEventListener('change', update);
     window.removeEventListener('storage', storage);

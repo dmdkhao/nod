@@ -1,3 +1,4 @@
+import { uiText } from '../lib/platform';
 import {
   forwardRef,
   useEffect,
@@ -197,7 +198,9 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
     submit: () => {},
     upload: (_files: File[], _method: 'paste') => {},
   });
-  const placeholder = busy ? 'Send another message to Nod…' : 'Message Nod…';
+  const placeholder = busy
+    ? uiText('Send another message to Nod…', '继续给助手发消息…')
+    : uiText('Message Nod…', '给助手发消息…');
   const currentPlaceholder = useRef(placeholder);
   currentPlaceholder.current = placeholder;
   const extensions = useMemo(
@@ -217,7 +220,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
     editorProps: {
       attributes: {
         role: 'textbox',
-        'aria-label': 'Message Nod',
+        'aria-label': uiText('Message Nod', '给助手发消息'),
         'aria-multiline': 'true',
         'aria-describedby': 'composer-keyboard-hint',
         class: 'composer-editor message-text',
@@ -910,26 +913,29 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
     : audioFailure
       ? 'Audio needs attention'
       : recorder.phase === 'recording'
-        ? 'Stop and preview recording'
+        ? uiText('Stop and preview recording', '停止并预览录音')
         : recorder.phase === 'preview'
-          ? 'Record again'
+          ? uiText('Record again', '重新录音')
           : recorder.phase === 'requesting'
             ? 'Waiting for microphone'
             : recorder.phase === 'finishing'
               ? 'Preparing recording'
-              : 'Record an audio message';
+              : uiText('Record an audio message', '录制语音消息');
   const microphoneTitle =
     audioFailure ||
     (hasRecording
       ? microphoneLabel
       : canRecord && !hasRecording
-        ? 'Press and hold to record\nRight-click for microphone settings'
+        ? uiText(
+            'Press and hold to record Right-click for microphone settings',
+            '长按录音，右键打开麦克风设置',
+          )
         : `${microphoneLabel}\nRight-click for microphone settings`);
   const sendLabel = sendingAudio
     ? 'Sending audio'
     : hasRecording
-      ? 'Send audio message'
-      : 'Send message';
+      ? uiText('Send audio message', '发送语音消息')
+      : uiText('Send message', '发送消息');
   const sendDisabled =
     !ready ||
     Boolean(lengthError) ||
@@ -966,7 +972,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
                 onClick={retryReplyPreview}
                 aria-label="Retry reply availability"
               >
-                Try again
+                {uiText('Try again', '重试')}
               </Button>
             </>
           ) : (
@@ -977,8 +983,8 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
             variant="ghost"
             size="icon"
             onClick={clearReply}
-            aria-label="Cancel reply"
-            title="Cancel reply"
+            aria-label={uiText('Cancel reply', '取消回复')}
+            title={uiText('Cancel reply', '取消回复')}
           >
             <X size={16} />
           </Button>
@@ -1037,7 +1043,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
         {attachments.length > 0 && (
           <div
             className="pending-attachments composer-attachments"
-            aria-label="Message attachments"
+            aria-label={uiText('Message attachments', '消息附件')}
           >
             {attachments.map((item) => {
               const preview = images.some((image) => image.id === item.id);
@@ -1046,13 +1052,13 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
                 item.state === 'checking'
                   ? 'Checking…'
                   : item.state === 'uploading'
-                    ? 'Uploading…'
+                    ? uiText('Uploading…', '正在上传…')
                     : item.state === 'queued'
-                      ? 'Waiting…'
+                      ? uiText('Waiting…', '正在等待…')
                       : item.state === 'failed'
                         ? item.artifact
                           ? 'Check failed'
-                          : 'Upload failed'
+                          : uiText('Upload failed', '上传失败')
                         : item.size < 1024
                           ? `${item.size} B`
                           : fileSize(item.size);
@@ -1100,7 +1106,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
                         aria-label={`Retry ${item.artifact ? 'checking' : 'uploading'} ${item.name}`}
                       >
                         <RotateCcw size={12} />
-                        Retry
+                        {uiText('Retry', '重试')}
                       </button>
                     </Tooltip>
                   )}
@@ -1133,7 +1139,10 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
         <span className="sr-only" id="composer-keyboard-hint">
           {touch
             ? `Return for a new line or list item. Use the send button${mac ? ', or Command plus Return,' : ''} to send.`
-            : 'Enter to send. Shift or Alt plus Enter for a new line or list item.'}
+            : uiText(
+                'Enter to send. Shift or Alt plus Enter for a new line or list item.',
+                '按回车键发送，按 Shift 或 Alt 加回车键换行。',
+              )}
         </span>
         <div className="composer-tools">
           <div className="composer-left">
@@ -1157,7 +1166,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
               tabIndex={-1}
               multiple
               className="sr-only"
-              aria-label="Choose files"
+              aria-label={uiText('Choose files', '选择文件')}
               onChange={(event) => void upload(Array.from(event.target.files ?? []), 'picker')}
             />
           </div>
@@ -1167,8 +1176,8 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
                 type="button"
                 variant="ghost"
                 size="icon"
-                aria-label="Attach files"
-                title="Attach files or paste an image"
+                aria-label={uiText('Attach files', '添加附件')}
+                title={uiText('Attach files or paste an image', '添加附件或粘贴图片')}
                 shortcut={shortcutLabel('u', mac)}
                 aria-keyshortcuts={mac ? 'Meta+U' : 'Control+U'}
                 onClick={() => fileInput.current?.click()}
@@ -1267,8 +1276,8 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
                   variant="ghost"
                   size="icon"
                   className="stop-button"
-                  aria-label="Stop all work"
-                  title="Stop all work"
+                  aria-label={uiText('Stop all work', '停止全部工作')}
+                  title={uiText('Stop all work', '停止全部工作')}
                   disabled={stopping}
                   onClick={onStop}
                 >

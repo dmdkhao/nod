@@ -1,3 +1,4 @@
+import { uiText } from '../lib/platform';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   browserNotificationStatus,
@@ -109,13 +110,13 @@ export function BrowserNotificationSettings({ ownerId }: { ownerId: string }) {
   const choice = useNotificationChoice(ownerId);
   if (desktopSettingsAvailable()) return null;
   return (
-    <section className="account-region" aria-label="Notifications">
+    <section className="account-region" aria-label={uiText('Notifications', '通知')}>
       <div className="account-preference-row">
-        <span>Notifications</span>
+        <span>{uiText('Notifications', '通知')}</span>
         <Switch
           checked={choice.enabled}
           disabled={choice.busy || !choice.available || choice.permission === 'denied'}
-          aria-label="Notifications"
+          aria-label={uiText('Notifications', '通知')}
           onCheckedChange={(enabled) => void choice.change(enabled)}
         />
       </div>
@@ -123,7 +124,10 @@ export function BrowserNotificationSettings({ ownerId }: { ownerId: string }) {
         {!choice.available
           ? 'Notifications need a supported browser and a secure connection.'
           : choice.permission === 'denied'
-            ? 'Blocked by your browser. Allow notifications for this site in your browser settings.'
+            ? uiText(
+                'Blocked by your browser. Allow notifications for this site in your browser settings.',
+                '浏览器已阻止通知，请在网站设置中允许通知。',
+              )
             : choice.permission === 'default'
               ? 'Allow notifications for new replies.'
               : choice.enabled

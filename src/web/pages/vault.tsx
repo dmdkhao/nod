@@ -1,3 +1,4 @@
+import { uiText } from '../lib/platform';
 import { PageTitle } from '../components/page-title';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { ActionMenu, ActionMenuItem } from '../components/action-menu';
@@ -200,7 +201,11 @@ export function Vault({ hidden = false }: { hidden?: boolean }) {
   const detail = adding ? (
     <VaultSurface
       key={`new-${adding}`}
-      label={adding === 'card' ? 'New payment card' : 'New login'}
+      label={
+        adding === 'card'
+          ? uiText('New payment card', '新增支付卡')
+          : uiText('New login', '新增登录信息')
+      }
       autoFocus={false}
       onClose={closeAdd}
     >
@@ -222,7 +227,7 @@ export function Vault({ hidden = false }: { hidden?: boolean }) {
       entry={selected}
       visible={!hidden}
       autoFocus={chosen && selectedId === selected.id}
-      backLabel={backToUsage ? 'Usage' : 'Vault'}
+      backLabel={backToUsage ? uiText('Usage', '用量') : uiText('Vault', '保险库')}
       onClose={closeDetail}
       onSaved={(entry) => {
         save(entry);
@@ -253,7 +258,7 @@ export function Vault({ hidden = false }: { hidden?: boolean }) {
           <PageTitle path="/vault" />
           <div className="secondary-heading-actions">
             <ActionMenu
-              label="Add to Vault"
+              label={uiText('Add to Vault', '添加到保险库')}
               open={menu}
               onOpenChange={setMenu}
               contentClassName="vault-new-menu"
@@ -265,17 +270,17 @@ export function Vault({ hidden = false }: { hidden?: boolean }) {
               trigger={
                 <button ref={newTrigger} type="button" className="button button-primary button-sm">
                   <Plus size={16} aria-hidden="true" />
-                  Add
+                  {uiText('Add', '添加')}
                 </button>
               }
             >
               <ActionMenuItem onClick={() => start('login')}>
                 <Globe size={16} aria-hidden="true" />
-                Login
+                {uiText('Login', '登录信息')}
               </ActionMenuItem>
               <ActionMenuItem onClick={() => start('card')}>
                 <CreditCard size={16} aria-hidden="true" />
-                Payment card
+                {uiText('Payment card', '支付卡')}
               </ActionMenuItem>
               <ActionMenuItem
                 onClick={() => {
@@ -286,7 +291,7 @@ export function Vault({ hidden = false }: { hidden?: boolean }) {
                 }}
               >
                 <Import size={16} aria-hidden="true" />
-                Import passwords
+                {uiText('Import passwords', '导入密码')}
               </ActionMenuItem>
             </ActionMenu>
           </div>
@@ -297,26 +302,32 @@ export function Vault({ hidden = false }: { hidden?: boolean }) {
         {!pageMode && empty && (
           <div className="statement vault-start">
             <p className="statement-summary">
-              Nod has <b>no logins</b> and <b>no cards</b> yet.
+              {uiText('Nod has no logins and no cards yet.', '保险库里还没有登录信息或支付卡。')}
             </p>
             <div className="vault-doors">
               {[
                 {
                   icon: Import,
-                  label: 'Import passwords',
-                  detail: 'From Chrome, 1Password or another manager',
+                  label: uiText('Import passwords', '导入密码'),
+                  detail: uiText(
+                    'From Chrome, 1Password or another manager',
+                    '从 Chrome、1Password 或其他密码管理器导入',
+                  ),
                   run: () => setImporting(true),
                 },
                 {
                   icon: KeyRound,
-                  label: 'Add a login',
-                  detail: 'Nod signs in when a task needs it',
+                  label: uiText('Add a login', '添加登录信息'),
+                  detail: uiText('Nod signs in when a task needs it', '执行任务时按需登录'),
                   run: () => start('login'),
                 },
                 {
                   icon: CreditCard,
-                  label: 'Add a card',
-                  detail: 'You approve each payment with its security code',
+                  label: uiText('Add a card', '添加支付卡'),
+                  detail: uiText(
+                    'You approve each payment with its security code',
+                    '每次付款都需要你输入安全码确认',
+                  ),
                   run: () => start('card'),
                 },
               ].map(({ icon: Icon, label, detail, run }) => (
@@ -339,12 +350,14 @@ export function Vault({ hidden = false }: { hidden?: boolean }) {
               className="vault-search"
               type="search"
               value={query}
-              placeholder="Search"
-              aria-label="Search logins and cards"
+              placeholder={uiText('Search', '搜索')}
+              aria-label={uiText('Search logins and cards', '搜索登录信息和支付卡')}
               onChange={(event) => setQuery(event.target.value)}
             />
             {!entries ? (
-              loading && <Loading label="Opening logins and cards…" />
+              loading && (
+                <Loading label={uiText('Opening logins and cards…', '正在打开登录信息和支付卡…')} />
+              )
             ) : visible.length ? (
               <div className="vault-items">{visible.map(row)}</div>
             ) : (

@@ -1,3 +1,4 @@
+import { uiText } from '../lib/platform';
 import { useEffect, useId, useRef, useState } from 'react';
 import { unified } from 'unified';
 import remarkParse from 'remark-parse';
@@ -220,8 +221,8 @@ export function ChatTools({ files, tasks = [] }: { files: ImagePreview[]; tasks?
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Search chat"
-          title="Search chat"
+          aria-label={uiText('Search chat', '搜索聊天')}
+          title={uiText('Search chat', '搜索聊天')}
           shortcut={desktop ? shortcutLabel('f', mac) : undefined}
           aria-keyshortcuts={desktop ? `${mac ? 'Meta' : 'Control'}+F` : undefined}
           onClick={() => open('find')}
@@ -247,7 +248,9 @@ export function ChatTools({ files, tasks = [] }: { files: ImagePreview[]; tasks?
               previousFocus.current.focus({ preventScroll: true });
           }}
         >
-          <DialogTitle>{mode === 'find' ? 'Search chat' : 'Commands'}</DialogTitle>
+          <DialogTitle>
+            {mode === 'find' ? uiText('Search chat', '搜索聊天') : uiText('Commands', '命令')}
+          </DialogTitle>
           <SearchField
             inputRef={input}
             role="combobox"
@@ -297,7 +300,7 @@ export function ChatTools({ files, tasks = [] }: { files: ImagePreview[]; tasks?
             <div
               id={`${id}-results`}
               role="listbox"
-              aria-label={mode === 'find' ? 'Search results' : 'Commands'}
+              aria-label={mode === 'find' ? 'Search results' : uiText('Commands', '命令')}
             >
               {entries.map((entry, index) => {
                 const message = 'message' in entry ? entry.message : undefined;
@@ -334,7 +337,7 @@ export function ChatTools({ files, tasks = [] }: { files: ImagePreview[]; tasks?
                     {message ? (
                       <>
                         <span className="chat-search-meta">
-                          <strong>{message.role === 'user' ? 'You' : 'Nod'}</strong>
+                          <strong>{message.role === 'user' ? uiText('You', '你') : 'Nod'}</strong>
                           <time dateTime={message.createdAt}>
                             {formatDateTime(message.createdAt, dateFormat)}
                           </time>
@@ -369,7 +372,7 @@ export function ChatTools({ files, tasks = [] }: { files: ImagePreview[]; tasks?
                   size="sm"
                   onClick={() => setAttempt((value) => value + 1)}
                 >
-                  Try again
+                  {uiText('Try again', '重试')}
                 </Button>
               </div>
             ) : !entries.length ? (

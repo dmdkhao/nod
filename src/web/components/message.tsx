@@ -1,3 +1,4 @@
+import { uiText } from '../lib/platform';
 import {
   lazy,
   memo,
@@ -86,7 +87,11 @@ function CopyBlock({ children, table = false }: { children: React.ReactNode; tab
   return (
     <div className="message-copy-block" ref={content}>
       {children}
-      <Tooltip content={status === 'Copied' ? 'Copied' : table ? 'Copy table' : 'Copy code'}>
+      <Tooltip
+        content={
+          status === 'Copied' ? uiText('Copied', '已复制') : table ? 'Copy table' : 'Copy code'
+        }
+      >
         <button
           type="button"
           className="copy-block"
@@ -96,7 +101,9 @@ function CopyBlock({ children, table = false }: { children: React.ReactNode; tab
               .then(() => setStatus('Copied'))
               .catch(() => setStatus('Could not copy. Select the text and copy it.'));
           }}
-          aria-label={status === 'Copied' ? 'Copied' : table ? 'Copy table' : 'Copy code'}
+          aria-label={
+            status === 'Copied' ? uiText('Copied', '已复制') : table ? 'Copy table' : 'Copy code'
+          }
         >
           {status === 'Copied' ? (
             <Check size={14} aria-hidden="true" />
@@ -201,7 +208,7 @@ export const MessageQuote = memo(function MessageQuote({
         {!composing && <CornerUpLeft className="message-reply-icon" size={14} />}
         <strong>
           {composing ? 'Replying to ' : ''}
-          {message.role === 'assistant' ? 'Nod' : composing ? 'yourself' : 'You'}
+          {message.role === 'assistant' ? 'Nod' : composing ? 'yourself' : uiText('You', '你')}
         </strong>
         <span
           className="message-excerpt"
@@ -961,7 +968,9 @@ export const MessageBubble = memo(function MessageBubble({
     <article
       ref={articleElement}
       className={`message message-${message.role}${grouped ? ' message-grouped' : ''}${arriving ? ' message-arriving' : ''}${panel ? ' message-panel-open' : ''}`}
-      aria-label={streaming ? 'Nod is responding' : message.role === 'user' ? 'You' : 'Nod'}
+      aria-label={
+        streaming ? 'Nod is responding' : message.role === 'user' ? uiText('You', '你') : 'Nod'
+      }
       data-message-id={streaming ? undefined : message.id}
       onMouseUp={selectQuote}
       onKeyUp={selectQuote}
@@ -1128,12 +1137,12 @@ export const MessageBubble = memo(function MessageBubble({
             {!streaming && (
               <>
                 {canOpenMenu && (
-                  <Tooltip content="More message actions">
+                  <Tooltip content={uiText('More message actions', '更多消息操作')}>
                     <button
                       ref={menuTrigger}
                       type="button"
                       className="message-trigger message-menu-trigger"
-                      aria-label="More message actions"
+                      aria-label={uiText('More message actions', '更多消息操作')}
                       aria-haspopup="menu"
                       aria-expanded={
                         panel?.kind === 'menu' ||
@@ -1159,13 +1168,17 @@ export const MessageBubble = memo(function MessageBubble({
                     {formatTime(message.createdAt, dateFormat)}
                   </time>
                 </Tooltip>
-                <div className="message-actions" role="group" aria-label="Message actions">
+                <div
+                  className="message-actions"
+                  role="group"
+                  aria-label={uiText('Message actions', '消息操作')}
+                >
                   {onReply && (
                     <Tooltip content="Reply">
                       <button
                         type="button"
                         className="message-trigger message-reply-trigger"
-                        aria-label="Reply to message"
+                        aria-label={uiText('Reply to message', '回复消息')}
                         onClick={() => reply('button')}
                       >
                         <CornerUpLeft size={17} aria-hidden="true" />
@@ -1178,7 +1191,7 @@ export const MessageBubble = memo(function MessageBubble({
                         type="button"
                         className="message-trigger message-react-trigger"
                         ref={pickerTrigger}
-                        aria-label="React to message"
+                        aria-label={uiText('React to message', '添加表情')}
                         aria-haspopup="dialog"
                         aria-expanded={panel?.kind === 'reactions'}
                         disabled={reacting}
@@ -1195,11 +1208,15 @@ export const MessageBubble = memo(function MessageBubble({
                     </Tooltip>
                   )}
                   {canCopy && (
-                    <Tooltip content={copied ? 'Copied' : 'Copy message'}>
+                    <Tooltip
+                      content={
+                        copied ? uiText('Copied', '已复制') : uiText('Copy message', '复制消息')
+                      }
+                    >
                       <button
                         type="button"
                         className="message-trigger message-copy-trigger"
-                        aria-label={copied ? 'Message copied' : 'Copy message'}
+                        aria-label={copied ? 'Message copied' : uiText('Copy message', '复制消息')}
                         onClick={() => void copy('button')}
                       >
                         {copied ? (
@@ -1255,7 +1272,7 @@ export const MessageBubble = memo(function MessageBubble({
               disabled={answersDisabled}
               onClick={onRetry}
             >
-              Retry
+              {uiText('Retry', '重试')}
             </Button>
           </div>
         )}
@@ -1303,7 +1320,7 @@ export const MessageBubble = memo(function MessageBubble({
         {error && <Notice>{error}</Notice>}
         {copied && (
           <span className="sr-only" role="status">
-            Copied
+            {uiText('Copied', '已复制')}
           </span>
         )}
       </div>
@@ -1313,7 +1330,7 @@ export const MessageBubble = memo(function MessageBubble({
             <ActionMenuSurface
               className="chat-message-menu"
               ref={panelElement}
-              aria-label="Message actions"
+              aria-label={uiText('Message actions', '消息操作')}
               style={position}
               onKeyDownCapture={(event) => {
                 if (
@@ -1365,7 +1382,7 @@ export const MessageBubble = memo(function MessageBubble({
                     ) : (
                       <Copy size={16} aria-hidden="true" />
                     )}
-                    Copy
+                    {uiText('Copy', '复制')}
                   </ActionMenuItem>
                   {!panel.compact && (
                     <ActionMenuItem onClick={() => void copy('context_menu', true)}>

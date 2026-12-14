@@ -1,3 +1,4 @@
+import { uiText } from '../lib/platform';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { ActionMenu, ActionMenuItem } from './action-menu';
 import { Button } from './ui';
@@ -373,9 +374,15 @@ export function TimePicker({
       </div>
       <span className="sr-only" id={hintId}>
         {twelveHour
-          ? '12-hour time. Type hours and minutes, then choose AM or PM. '
-          : '24-hour time. Type hours and minutes. '}
-        Up and down change the value; left and right move between hours and minutes.
+          ? uiText(
+              '12-hour time. Type hours and minutes, then choose AM or PM. ',
+              '12 小时制。输入小时和分钟，再选择上午或下午。',
+            )
+          : uiText('24-hour time. Type hours and minutes. ', '24 小时制。输入小时和分钟。')}
+        {uiText(
+          'Up and down change the value; left and right move between hours and minutes.',
+          '上下键调整数值，左右键切换小时和分钟。',
+        )}
       </span>
       <span className="sr-only" role="status" aria-live="polite">
         {announcement}

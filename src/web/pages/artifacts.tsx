@@ -1,3 +1,4 @@
+import { uiText } from '../lib/platform';
 import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import {
   artifactSorts,
@@ -45,16 +46,16 @@ import './artifacts.css';
 type ThumbnailKind = ComponentProps<typeof DataThumbnail>['kind'];
 
 const typeLabels: Record<ArtifactType, string> = {
-  docs: 'Docs',
-  slides: 'Slides',
-  data: 'Data',
-  images: 'Images',
-  files: 'Files',
+  docs: uiText('Docs', '文档'),
+  slides: uiText('Slides', '幻灯片'),
+  data: uiText('Data', '数据'),
+  images: uiText('Images', '图片'),
+  files: uiText('Files', '文件'),
 };
 const sortLabels: Record<ArtifactSort, string> = {
   newest: 'Newest first',
   oldest: 'Oldest first',
-  title: 'Title, A to Z',
+  title: uiText('Title, A to Z', '按标题升序'),
 };
 const typeIcons: Record<ArtifactType, IconComponent> = {
   docs: FileText,
@@ -149,7 +150,7 @@ function ArtifactCards({
                 size="icon"
                 className="artifacts-card-delete"
                 aria-label={`Delete ${entry.title}`}
-                title="Delete"
+                title={uiText('Delete', '删除')}
                 onClick={() => onDelete(entry)}
               >
                 <Trash2 size={15} />
@@ -280,12 +281,12 @@ export function Artifacts() {
               className="artifacts-search"
               type="search"
               value={query}
-              placeholder="Search"
-              aria-label="Search by title"
+              placeholder={uiText('Search', '搜索')}
+              aria-label={uiText('Search by title', '按标题搜索')}
               onChange={(event) => setQuery(event.target.value)}
             />
             <ActionMenu
-              label="Sort"
+              label={uiText('Sort', '排序')}
               trigger={
                 <Button variant="ghost" size="icon" title={`Sort: ${sortLabels[sort]}`}>
                   <Filter size={16} />
@@ -311,8 +312,10 @@ export function Artifacts() {
             <Button
               variant="ghost"
               size="icon"
-              aria-label={list ? 'Show as grid' : 'Show as list'}
-              title={list ? 'Show as grid' : 'Show as list'}
+              aria-label={
+                list ? uiText('Show as grid', '网格视图') : uiText('Show as list', '列表视图')
+              }
+              title={list ? uiText('Show as grid', '网格视图') : uiText('Show as list', '列表视图')}
               onClick={() => {
                 setList(!list);
                 writeUiPreference('nod.artifacts-view', list ? 'grid' : 'list');
@@ -321,7 +324,11 @@ export function Artifacts() {
               {list ? <LayoutGrid size={16} /> : <List size={16} />}
             </Button>
           </div>
-          <div className="artifacts-types" role="group" aria-label="Show one type">
+          <div
+            className="artifacts-types"
+            role="group"
+            aria-label={uiText('Show one type', '按类型查看')}
+          >
             {artifactTypes.map((item) => {
               const Icon = typeIcons[item];
               return (
@@ -346,12 +353,12 @@ export function Artifacts() {
               <>
                 <Notice>Your artifacts could not be loaded.</Notice>
                 <Button variant="outline" onClick={() => void refresh()}>
-                  Try again
+                  {uiText('Try again', '重试')}
                 </Button>
               </>
             ) : !data ? (
               <div role="status">
-                <Loading label="Loading artifacts" />
+                <Loading label={uiText('Loading artifacts', '正在加载作品')} />
               </div>
             ) : !shown.length && (search || type) ? (
               <p className="artifacts-no-results">
@@ -362,10 +369,12 @@ export function Artifacts() {
                 <span className="artifacts-empty-icon" aria-hidden="true">
                   <FileText size={32} />
                 </span>
-                <h2 id="artifacts-empty-title">No artifacts yet</h2>
+                <h2 id="artifacts-empty-title">{uiText('No artifacts yet', '还没有作品')}</h2>
                 <p>
-                  Every file Nod shares is kept here, with every version: pages, documents,
-                  presentations, spreadsheets and images.
+                  {uiText(
+                    'Every file Nod shares is kept here, with every version: pages, documents, presentations, spreadsheets and images.',
+                    '助手分享的网页、文档、演示文稿、表格和图片都会保存在这里，包括所有版本。',
+                  )}
                 </p>
               </section>
             ) : (
@@ -401,7 +410,9 @@ export function Artifacts() {
         }}
       >
         <DialogContent aria-describedby={undefined}>
-          <DialogTitle>Delete {deleting?.title}?</DialogTitle>
+          <DialogTitle>
+            {uiText('Delete', '删除')} {deleting?.title}?
+          </DialogTitle>
           <p className="field-hint">
             Every version is deleted and the artifact is removed from the chat it was made in. This
             cannot be undone.
@@ -409,10 +420,10 @@ export function Artifacts() {
           {deleteError && <Notice>{deleteError}</Notice>}
           <div className="dialog-actions">
             <Button variant="ghost" disabled={busy} onClick={() => setDeleting(null)}>
-              Cancel
+              {uiText('Cancel', '取消')}
             </Button>
             <Button variant="destructive" disabled={busy} onClick={() => void remove()}>
-              Delete
+              {uiText('Delete', '删除')}
             </Button>
           </div>
         </DialogContent>

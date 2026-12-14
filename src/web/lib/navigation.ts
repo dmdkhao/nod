@@ -1,3 +1,4 @@
+import { uiText } from './platform';
 import {
   Blocks,
   CalendarClock,
@@ -9,13 +10,13 @@ import {
 } from '../components/icons';
 
 export const sidebarItems = [
-  { path: '/', label: 'Chat', key: '1', icon: MessageCircle },
-  { path: '/artifacts', label: 'Artifacts', key: '7', icon: FileText },
-  { path: '/tasks', label: 'Scheduled', key: '2', icon: CalendarClock },
-  { path: '/apps', label: 'Apps', key: '3', icon: Blocks },
-  { path: '/channels', label: 'Channels', key: '4', icon: Send },
-  { path: '/usage', label: 'Usage', key: '5', icon: Gauge },
-  { path: '/vault', label: 'Vault', key: '6', icon: Vault },
+  { path: '/', label: uiText('Chat', '聊天'), key: '1', icon: MessageCircle },
+  { path: '/artifacts', label: uiText('Artifacts', '作品'), key: '7', icon: FileText },
+  { path: '/tasks', label: uiText('Scheduled', '定时任务'), key: '2', icon: CalendarClock },
+  { path: '/apps', label: uiText('Apps', '应用'), key: '3', icon: Blocks },
+  { path: '/channels', label: uiText('Channels', '消息渠道'), key: '4', icon: Send },
+  { path: '/usage', label: uiText('Usage', '用量'), key: '5', icon: Gauge },
+  { path: '/vault', label: uiText('Vault', '保险库'), key: '6', icon: Vault },
 ] as const;
 
 type NavigationGuard = (path: string, proceed: () => void) => boolean;

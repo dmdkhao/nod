@@ -1,3 +1,4 @@
+import { chinese } from './platform';
 import { useSyncExternalStore } from 'react';
 import type { HourCycle, Preferences } from '../../shared/contracts';
 import {
@@ -67,7 +68,9 @@ export function regionLocale(region: string) {
 }
 
 function savedFormattingLocale(saved: string | null | undefined) {
-  return formattingLocale(localeRegion(saved) ?? browserRegion());
+  return chinese
+    ? `zh-${localeRegion(saved) ?? browserRegion()}`
+    : formattingLocale(localeRegion(saved) ?? browserRegion());
 }
 
 function validTimeZone(value: string | null | undefined) {

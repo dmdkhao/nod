@@ -1,3 +1,4 @@
+import { chinese, uiText } from '../lib/platform';
 import { useEffect, useId, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
 import type { Activity } from '../../shared/contracts';
@@ -61,7 +62,7 @@ function useQuietMinutes(since: string, enabled: boolean) {
 
 function useIdleWord(enabled: boolean) {
   const [order] = useState(() => {
-    const words = [...idleWords];
+    const words = chinese ? ['正在处理…', '正在思考…', '正在整理信息…'] : [...idleWords];
     for (let index = words.length - 1; index > 0; index--) {
       const pick = Math.floor(Math.random() * (index + 1));
       [words[index], words[pick]] = [words[pick]!, words[index]!];
@@ -97,9 +98,9 @@ export function LiveLine({
     item?.doing === 'tool'
       ? item.tool
       : item?.doing === 'model' && minutes && item.model
-        ? `Waiting for ${item.model}`
+        ? `${uiText('Waiting for ', '正在等待 ')}${item.model}`
         : undefined;
-  const described = step || (site && `Using ${site}`) || work;
+  const described = step || (site && `${uiText('Using ', '正在使用 ')}${site}`) || work;
   const queued = item?.doing === 'queued';
   const word = useIdleWord(!described && !queued);
   const meta = [step ? site || work : null, minutes ? `${minutes} min` : null]
@@ -115,10 +116,10 @@ export function LiveLine({
           {described}
         </Markdown>
       ) : queued ? (
-        'Working…'
+        uiText('Working…', '正在处理…')
       ) : (
         <>
-          <span className="sr-only">Working…</span>
+          <span className="sr-only">{uiText('Working…', '正在处理…')}</span>
           <span aria-hidden="true">{word}</span>
         </>
       )}

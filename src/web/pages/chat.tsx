@@ -31,6 +31,7 @@ import type {
 } from '../../shared/contracts';
 import type { SuggestedTask, TaskSuggestions } from '../../shared/onboarding';
 import type { TrustView } from '../../shared/trust';
+import { platform, uiText } from '../lib/platform';
 import { describeModelFailure } from '../../shared/model-quota';
 import { appPages } from '../../shared/app-links';
 import { choiceAnswerText, type QuestionAnswer } from '../../shared/answer-choices';
@@ -137,7 +138,7 @@ function Welcome() {
   return (
     <div className="welcome">
       <BrandMark />
-      <h2>What’s on your mind?</h2>
+      <h2>{uiText('What’s on your mind?', '有什么想聊的？')}</h2>
     </div>
   );
 }
@@ -297,16 +298,16 @@ function TaskCards({
     const connection = connections.find((entry) => entry.slug === task.source);
     const label =
       state === 'working'
-        ? 'On it…'
+        ? uiText('On it…', '正在处理…')
         : state === 'needs_you'
-          ? 'Waiting for you'
+          ? uiText('Waiting for you', '等你回复')
           : state === 'waiting'
-            ? 'Waiting'
+            ? uiText('Waiting', '等待中')
             : state === 'sent'
-              ? 'Request sent'
+              ? uiText('Request sent', '请求已发送')
               : task.kind === 'ongoing'
-                ? 'Set up'
-                : 'Done';
+                ? uiText('Set up', '设置')
+                : uiText('Done', '已完成');
     return (
       <Rise key={task.id} show={shown} index={index} className="task-card-rise">
         <button
@@ -350,7 +351,7 @@ function TaskCards({
               {task.kind === 'ongoing' && (
                 <>
                   <Repeat size={12} aria-hidden="true" />
-                  Repeats
+                  {uiText('Repeats', '重复执行')}
                 </>
               )}
               {state !== 'idle' && (
@@ -588,7 +589,9 @@ export function Chat({
   const { data: trust, refresh: refreshTrust } = usePageData<TrustView>('/api/trust');
   const trustRefreshKey = state.turns.map((turn) => `${turn.id}:${turn.status}`).join(',');
   const spendingPaused = trust?.limit?.reached === true;
-  const modelSetup = (
+  const modelSetup = platform ? (
+    <p>{uiText('Select a model above.', '请在助手顶部选择可用模型。')}</p>
+  ) : (
     <div className="welcome model-setup">
       <BrandMark />
       <h2>
@@ -597,7 +600,9 @@ export function Chat({
           : 'Choose a model to start chatting'}
       </h2>
       <Button variant="outline" asChild>
-        <a href="/settings/models">Open {appPages['/settings/models']}</a>
+        <a href="/settings/models">
+          {uiText('Open', '打开')} {appPages['/settings/models']}
+        </a>
       </Button>
     </div>
   );
@@ -1002,7 +1007,8 @@ export function Chat({
   const lastMessage = allMessages.at(-1);
   const beforeLast = allMessages.at(-2);
   const failureKind = lastMessage?.streamId?.split(':')[0];
-  const modelAdvice = failureKind !== 'offline-failure' || Boolean(state.configuration.modelIssue);
+  const modelAdvice =
+    !platform && (failureKind !== 'offline-failure' || Boolean(state.configuration.modelIssue));
   const modelFailed =
     lastMessage?.role === 'assistant' &&
     lastMessage.id !== recovered &&
@@ -2650,9 +2656,9 @@ export function Chat({
                 className="unread-divider"
                 ref={unreadDivider}
                 role="separator"
-                aria-label="New messages"
+                aria-label={uiText('New messages', '新消息')}
               >
-                <span aria-hidden="true">New messages</span>
+                <span aria-hidden="true">{uiText('New messages', '新消息')}</span>
               </div>
             )}
             {message.suggestions && !message.suggestions.offer ? (
@@ -2799,11 +2805,17 @@ export function Chat({
     <>
       <ChatTools files={files} tasks={state.tasks} />
       {turnTraces && (
-        <Tooltip content={tracing ? 'Hide trace' : 'Show trace'}>
+        <Tooltip
+          content={
+            tracing ? uiText('Hide trace', '隐藏跟踪记录') : uiText('Show trace', '查看跟踪记录')
+          }
+        >
           <Button
             variant="ghost"
             size="icon"
-            aria-label={tracing ? 'Hide trace' : 'Show trace'}
+            aria-label={
+              tracing ? uiText('Hide trace', '隐藏跟踪记录') : uiText('Show trace', '查看跟踪记录')
+            }
             aria-pressed={tracing}
             onClick={() => toggleTrace(!tracing)}
           >
@@ -2835,12 +2847,12 @@ export function Chat({
       >
         {toolbarActions || desktopSettingsAvailable() ? (
           <>
-            <h1 className="sr-only">Chat</h1>
+            <h1 className="sr-only">{uiText('Chat', '聊天')}</h1>
             {toolbarActions && createPortal(chatActions, toolbarActions)}
           </>
         ) : (
           <header className="chat-report-action">
-            <h1 className="sr-only">Chat</h1>
+            <h1 className="sr-only">{uiText('Chat', '聊天')}</h1>
             {chatActions}
           </header>
         )}
@@ -2890,7 +2902,7 @@ export function Chat({
               <div className="history-control">
                 <Tooltip content={unreadError}>
                   <span className="history-error" role="alert">
-                    Could not find the first unread message.
+                    {uiText('Could not find the first unread message.', '未找到第一条未读消息。')}
                   </span>
                 </Tooltip>
                 <Button
@@ -2901,14 +2913,14 @@ export function Chat({
                     setUnreadAttempt((value) => value + 1);
                   }}
                 >
-                  Retry
+                  {uiText('Retry', '重试')}
                 </Button>
               </div>
             )}
             {unreadPending && !unreadError && readCursor && (
               <div className="history-control" role="status">
                 <LoaderCircle size={16} className="spin" aria-hidden="true" />
-                Finding new messages
+                {uiText('Finding new messages', '正在查找新消息')}
               </div>
             )}
             {persistedMessages.length > 0 && (hasEarlier || loadingHistory || historyError) && (
@@ -2921,13 +2933,13 @@ export function Chat({
                       </span>
                     </Tooltip>
                     <Button variant="ghost" size="sm" onClick={() => void history(true)}>
-                      Retry
+                      {uiText('Retry', '重试')}
                     </Button>
                   </>
                 ) : loadingHistory ? (
                   <span className="history-loading" role="status">
                     <LoaderCircle size={16} className="spin" aria-hidden="true" />
-                    Loading earlier messages
+                    {uiText('Loading earlier messages', '正在加载更早的消息')}
                   </span>
                 ) : null}
               </div>
@@ -2940,7 +2952,7 @@ export function Chat({
             <div
               className="messages"
               role="log"
-              aria-label="Conversation"
+              aria-label={uiText('Conversation', '对话')}
               aria-live="polite"
               aria-relevant="additions"
             >
@@ -3040,7 +3052,7 @@ export function Chat({
                   }}
                 >
                   <CornerUpLeft size={16} />
-                  Back to Memory
+                  {uiText('Back to Memory', '返回记忆')}
                 </Button>
               )}
               {canReturn && !onReturnToMemory && (
@@ -3057,7 +3069,7 @@ export function Chat({
                   }}
                 >
                   <CornerUpLeft size={16} />
-                  Return to previous position
+                  {uiText('Return to previous position', '回到之前的位置')}
                 </Button>
               )}
               {away && (
@@ -3068,7 +3080,7 @@ export function Chat({
                   aria-label={
                     unseen
                       ? `Back to latest, ${unseen} new ${unseen === 1 ? 'reply' : 'replies'}`
-                      : 'Back to latest'
+                      : uiText('Back to latest', '回到最新消息')
                   }
                   onClick={() => {
                     unreadPositioned.current = currentUnreadVisit.current;
@@ -3081,7 +3093,7 @@ export function Chat({
                   <ArrowDown size={16} />
                   {unseen
                     ? `${unseen > 99 ? '99+' : unseen} new ${unseen === 1 ? 'reply' : 'replies'}`
-                    : 'Back to latest'}
+                    : uiText('Back to latest', '回到最新消息')}
                 </Button>
               )}
             </div>
@@ -3099,7 +3111,12 @@ export function Chat({
           {state.chatRecovery && (
             <Notice kind="info">
               <div className="chat-recovery">
-                <span>This chat needs a restart. Your messages, files and tasks stay.</span>
+                <span>
+                  {uiText(
+                    'This chat needs a restart. Your messages, files and tasks stay.',
+                    '需要重启聊天，消息、文件和任务都会保留。',
+                  )}
+                </span>
                 <Button
                   variant="outline"
                   size="sm"
@@ -3126,7 +3143,9 @@ export function Chat({
                     }
                   }}
                 >
-                  {recovering ? 'Restarting…' : 'Restart chat'}
+                  {recovering
+                    ? uiText('Restarting…', '正在重启…')
+                    : uiText('Restart chat', '重启聊天')}
                 </Button>
               </div>
             </Notice>
@@ -3142,7 +3161,7 @@ export function Chat({
             !state.configuration.modelIssue && (
               <div className="chat-model-check" role="status">
                 <LoaderCircle size={14} className="spin" aria-hidden="true" />
-                Checking your model connection…
+                {uiText('Checking your model connection…', '正在检查模型连接…')}
               </div>
             )}
           {state.configuration.llmReady &&
@@ -3160,7 +3179,7 @@ export function Chat({
                     ? issueSummary
                       ? `Your model connection needs attention: ${issueSummary.title}.`
                       : `Your model connection needs attention: ${state.configuration.modelIssue.reason.replace(/(?<![.!?])$/, '.')}`
-                    : 'Your model’s last request failed.'}
+                    : uiText('Your model’s last request failed.', '上一次模型请求失败。')}
                   <span className="notice-actions">
                     {modelAdvice && state.configuration.modelAlternative && (
                       <Button
@@ -3181,7 +3200,7 @@ export function Chat({
                         disabled={recovering || working || sending}
                         onClick={() => void recover()}
                       >
-                        Try again
+                        {uiText('Try again', '重试')}
                       </Button>
                     )}
                     {modelAdvice && <a href="/settings/models">{appPages['/settings/models']}</a>}
@@ -3192,7 +3211,7 @@ export function Chat({
           {spendingPaused && trust?.limit && (
             <Notice kind="info">
               You reached your {money(trust.limit.monthlyUsd)} monthly spending limit. Raise or
-              remove it in <a href="/usage">Usage</a>, or ask Nod here.
+              remove it in <a href="/usage">{uiText('Usage', '用量')}</a>, or ask Nod here.
             </Notice>
           )}
           <div

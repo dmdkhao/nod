@@ -23,6 +23,7 @@ import { MessageText } from '../components/message';
 import { PauseSwitch, ScheduleEditor, useDirectChange } from '../components/plan-controls';
 import { Button, Loading, Notice } from '../components/ui';
 import { money } from '../lib/money';
+import { platform, uiText } from '../lib/platform';
 import { ScheduleCost, ScheduleModel } from '../components/model-choices';
 
 const focusMessage = (messageId: string) =>
@@ -73,12 +74,12 @@ export function ScheduleRow({
   const questionMessageId =
     activeStatus === 'waiting' ? (activeRun?.questionMessageId ?? null) : null;
   const runLabel = starting
-    ? 'Starting…'
+    ? uiText('Starting…', '正在启动…')
     : activeStatus
       ? statusLabels[activeStatus]
       : pendingRun.current
-        ? 'Try again'
-        : 'Run now';
+        ? uiText('Try again', '重试')
+        : uiText('Run now', '立即执行');
   async function runNow() {
     if (working.current || activeStatus) return;
     working.current = true;
@@ -180,14 +181,14 @@ export function ScheduleRow({
     ranOnce
       ? statusLabels[schedule.lastRun!.status]
       : !schedule.enabled
-        ? 'Paused'
+        ? uiText('Paused', '已暂停')
         : schedule.kind === 'once'
-          ? 'One time'
+          ? uiText('One time', '仅一次')
           : null,
     schedule.kind === 'once'
       ? schedule.runAt
         ? date(schedule.runAt)
-        : 'Time unavailable'
+        : uiText('Time unavailable', '时间不可用')
       : scheduleLabel(schedule.cron ?? '', dateFormat),
     schedule.kind === 'recurring' && schedule.enabled && schedule.nextRun
       ? `next ${date(schedule.nextRun)}`
@@ -234,7 +235,7 @@ export function ScheduleRow({
                 onClick={() => focusMessage(questionMessageId)}
               >
                 <MessageCircle size={12} aria-hidden="true" />
-                Needs your input
+                {uiText('Needs your input', '等待你确认')}
               </button>
             ) : (
               activeStatus && (
@@ -247,7 +248,7 @@ export function ScheduleRow({
           </p>
         </div>
         <div className="schedule-row-model">
-          <ScheduleModel schedule={schedule} />
+          {!platform && <ScheduleModel schedule={schedule} />}
         </div>
         <Button
           variant="ghost"
@@ -316,7 +317,9 @@ export function ScheduleRow({
                   ) : (
                     <Square size={16} aria-hidden="true" />
                   )}
-                  {stopping ? 'Stopping…' : 'Stop this run'}
+                  {stopping
+                    ? uiText('Stopping…', '正在停止…')
+                    : uiText('Stop this run', '停止本次执行')}
                 </Button>
               )}
               <ScheduleEditor schedule={schedule} change={change} />
@@ -331,7 +334,7 @@ export function ScheduleRow({
                 }
               >
                 <Sparkles size={16} aria-hidden="true" />
-                Ask Nod
+                {uiText('Ask Nod', '询问助手')}
               </Button>
               <DeletePlan id={schedule.id} title={schedule.title} />
             </div>
@@ -396,7 +399,9 @@ function ScheduleRunLine({
               : run.error ||
                   run.messagePreview ||
                   run.observation?.summary ||
-                  (quietScheduleRun(run) ? 'Checked — nothing to send' : '');
+                  (quietScheduleRun(run)
+                    ? uiText('Checked — nothing to send', '检查完毕，无需发送')
+                    : '');
           })()}
         </span>
         <span className="schedule-run-cost">
@@ -465,12 +470,14 @@ function ScheduleRunDetail({
         })()}
       {run.observation && (
         <p className="saved-plan-note">
-          {run.observation.status === 'verified' ? run.observation.value : 'Source unavailable'} ·{' '}
-          Checked{' '}
+          {run.observation.status === 'verified'
+            ? run.observation.value
+            : uiText('Source unavailable', '来源不可用')}{' '}
+          · {uiText('Checked', '已检查')}{' '}
           <time dateTime={run.observation.checkedAt}>{date(run.observation.checkedAt)}</time> ·{' '}
           {run.observation.summary}{' '}
           <a href={run.observation.sourceUrl} target="_blank" rel="noopener noreferrer">
-            Source
+            {uiText('Source', '来源')}
           </a>
         </p>
       )}
@@ -488,7 +495,7 @@ function ScheduleRunDetail({
           className="schedule-run-files"
           onClick={() => focusMessage(run.attachmentMessageId!)}
         >
-          Show files in chat
+          {uiText('Show files in chat', '在聊天中显示文件')}
         </Button>
       )}
     </section>
@@ -516,22 +523,26 @@ function ScheduleRuns({
     history.runs[0];
   return (
     <section className="schedule-runs" aria-label={`Runs for ${schedule.title}`}>
-      <h3>Runs</h3>
+      <h3>{uiText('Runs', '执行记录')}</h3>
       {history.error && (
         <Notice>
-          Could not load runs. {history.error}{' '}
+          {uiText('Could not load runs.', '无法加载执行记录。')} {history.error}{' '}
           <Button
             variant="ghost"
             size="sm"
             disabled={history.refreshing}
             onClick={() => void history.refresh()}
           >
-            {history.refreshing ? 'Retrying…' : 'Try again'}
+            {history.refreshing ? uiText('Retrying…', '正在重试…') : uiText('Try again', '重试')}
           </Button>
         </Notice>
       )}
-      {!history.data && history.loading && <Loading label="Loading runs…" />}
-      {history.data && !history.runs.length && <p className="saved-plan-note">No runs yet.</p>}
+      {!history.data && history.loading && (
+        <Loading label={uiText('Loading runs…', '正在加载执行记录…')} />
+      )}
+      {history.data && !history.runs.length && (
+        <p className="saved-plan-note">{uiText('No runs yet.', '暂无执行记录。')}</p>
+      )}
       {selected && (
         <div className="schedule-runs-body">
           <div className="schedule-runs-index">
@@ -555,7 +566,9 @@ function ScheduleRuns({
                 disabled={history.loadingEarlier}
                 onClick={() => void history.loadEarlier()}
               >
-                {history.loadingEarlier ? 'Loading…' : 'Load earlier runs'}
+                {history.loadingEarlier
+                  ? uiText('Loading…', '正在加载…')
+                  : uiText('Load earlier runs', '加载更早的记录')}
               </Button>
             )}
           </div>

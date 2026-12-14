@@ -1,3 +1,4 @@
+import { uiText } from '../lib/platform';
 import { useEffect, useRef, useState } from 'react';
 import { Bell, Check, X } from './icons';
 import { Tooltip } from './tooltip';
@@ -53,18 +54,22 @@ export function TeamBotsCard({
     `team-bots-card:${location}`,
   );
   return (
-    <section className="team-bots-card" aria-label="More assistants coming soon" ref={viewRef}>
+    <section
+      className="team-bots-card"
+      aria-label={uiText('More assistants coming soon', '更多助手即将推出')}
+      ref={viewRef}
+    >
       <div className="team-bots-head">
         <span className="team-bots-meta">
           <MoreNodsMark className="team-bots-mark-card" />
-          <span className="team-bots-badge">Coming soon</span>
+          <span className="team-bots-badge">{uiText('Coming soon', '即将推出')}</span>
         </span>
         <Button
           type="button"
           variant="ghost"
           size="icon"
           className="team-bots-dismiss"
-          aria-label="Dismiss"
+          aria-label={uiText('Dismiss', '关闭')}
           disabled={busy !== null}
           onClick={async () => {
             setBusy('dismiss');
@@ -82,8 +87,10 @@ export function TeamBotsCard({
         </Button>
       </div>
       <div className="team-bots-body">
-        <p className="team-bots-title">More assistants</p>
-        <p className="team-bots-copy">Create extra assistants for different jobs.</p>
+        <p className="team-bots-title">{uiText('More assistants', '更多助手')}</p>
+        <p className="team-bots-copy">
+          {uiText('Create extra assistants for different jobs.', '为不同工作创建更多助手。')}
+        </p>
       </div>
       {notified ? (
         <p className="team-bots-done" role="status">
@@ -111,7 +118,9 @@ export function TeamBotsCard({
           }}
         >
           <Bell size={14} aria-hidden="true" />
-          <span>{busy === 'notify' ? 'Saving…' : 'Notify me'}</span>
+          <span>
+            {busy === 'notify' ? uiText('Saving…', '正在保存…') : uiText('Notify me', '通知我')}
+          </span>
         </Button>
       )}
       {error && (
@@ -190,7 +199,7 @@ export function SidebarTeamBots({
             type="button"
             ref={trigger}
             className="team-bots-rail-button"
-            aria-label="More assistants coming soon"
+            aria-label={uiText('More assistants coming soon', '更多助手即将推出')}
             aria-expanded={open}
             aria-haspopup="dialog"
             onClick={() => setOpen((value) => !value)}
@@ -199,7 +208,11 @@ export function SidebarTeamBots({
           </button>
         </Tooltip>
         {open && (
-          <div className="team-bots-popover" role="dialog" aria-label="More assistants coming soon">
+          <div
+            className="team-bots-popover"
+            role="dialog"
+            aria-label={uiText('More assistants coming soon', '更多助手即将推出')}
+          >
             <TeamBotsCard
               notified={notified}
               location="sidebar_popover"

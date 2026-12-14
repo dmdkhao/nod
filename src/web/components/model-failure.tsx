@@ -1,3 +1,4 @@
+import { platform, uiText } from '../lib/platform';
 import { appPages } from '../../shared/app-links';
 import type { ModelFailureSummary } from '../../shared/model-quota';
 import { CircleAlert } from './icons';
@@ -20,11 +21,15 @@ export function ModelFailureCard({ failure }: { failure: ModelFailureSummary }) 
         <summary>Provider details</summary>
         <pre>{failure.details}</pre>
       </details>
-      <div className="model-failure-actions">
-        <a className="model-failure-link" href="/settings/models">
-          Change the model or check its connection in {appPages['/settings/models']}
-        </a>
-      </div>
+      {platform ? (
+        <p>{uiText('Check the default model above.', '请在助手顶部检查默认模型。')}</p>
+      ) : (
+        <div className="model-failure-actions">
+          <a className="model-failure-link" href="/settings/models">
+            Change the model or check its connection in {appPages['/settings/models']}
+          </a>
+        </div>
+      )}
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import { uiText } from '../lib/platform';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { AccountPreferences } from '../../shared/account';
 import type { SpeechVoice } from '../../shared/speech';
@@ -298,24 +299,27 @@ export function VoiceSettings({ onBusyChange }: { onBusyChange(busy: boolean): v
     return {
       id: provider,
       action: voices.some((voice) => voiceProvider(voice) === provider)
-        ? 'Manage'
+        ? uiText('Manage', '管理')
         : connections.some((item) => item.status === 'reconnect')
-          ? 'Reconnect'
+          ? uiText('Reconnect', '重新连接')
           : connections.length
-            ? 'Review'
-            : 'Connect',
+            ? uiText('Review', '检查')
+            : uiText('Connect', '连接'),
     };
   });
   const access = recorder.microphoneAccess && permission !== 'denied';
   const microphoneHelp = !recorder.supported
     ? 'Microphone recording is unavailable in this browser.'
     : permission === 'denied'
-      ? 'Allow access in your browser or device settings.'
+      ? uiText(
+          'Allow access in your browser or device settings.',
+          '请在浏览器或设备设置中允许访问。',
+        )
       : recorder.microphoneFailure;
   return (
     <section className="account-region voice-settings">
       <div className="account-preference-row">
-        <span id={`${id}-microphone`}>Microphone</span>
+        <span id={`${id}-microphone`}>{uiText('Microphone', '麦克风')}</span>
         <div className="voice-microphone-control">
           {access ? (
             <SearchPicker
@@ -324,7 +328,7 @@ export function VoiceSettings({ onBusyChange }: { onBusyChange(busy: boolean): v
               value={recorder.microphoneId}
               onChange={recorder.selectMicrophone}
               options={[
-                { value: '', label: 'System default' },
+                { value: '', label: uiText('System default', '系统默认') },
                 ...recorder.microphones.map((device, index) => ({
                   value: device.deviceId,
                   label: device.label || `Microphone ${index + 1}`,
@@ -353,7 +357,9 @@ export function VoiceSettings({ onBusyChange }: { onBusyChange(busy: boolean): v
                   : void recorder.discoverMicrophones()
               }
             >
-              {recorder.discovering ? 'Waiting for permission…' : 'Allow access'}
+              {recorder.discovering
+                ? 'Waiting for permission…'
+                : uiText('Allow access', '允许访问')}
             </Button>
           )}
         </div>
@@ -366,7 +372,7 @@ export function VoiceSettings({ onBusyChange }: { onBusyChange(busy: boolean): v
       {data ? (
         <>
           <div ref={voiceRow} className="account-preference-row">
-            <span id={`${id}-voice`}>Voice</span>
+            <span id={`${id}-voice`}>{uiText('Voice', '声音')}</span>
             <div className="voice-settings-choice">
               <VoicePicker
                 voices={voices}
@@ -431,20 +437,20 @@ export function VoiceSettings({ onBusyChange }: { onBusyChange(busy: boolean): v
                   size="sm"
                   onClick={() => prepareRequest.current?.abort()}
                 >
-                  Cancel
+                  {uiText('Cancel', '取消')}
                 </Button>
               )}
             </p>
           )}
           <div className="account-preference-row voice-spoken-row">
-            <span id={`${id}-replies`}>Spoken replies</span>
+            <span id={`${id}-replies`}>{uiText('Spoken replies', '语音回复')}</span>
             <div className="voice-reply-options" role="group" aria-labelledby={`${id}-replies`}>
               {(
                 [
-                  ['auto', 'Auto'],
-                  ['voice', 'After audio'],
-                  ['always', 'Always'],
-                  ['never', 'Off'],
+                  ['auto', uiText('Auto', '自动')],
+                  ['voice', uiText('After audio', '收到语音后')],
+                  ['always', uiText('Always', '始终')],
+                  ['never', uiText('Off', '关闭')],
                 ] as const
               ).map(([value, label]) => (
                 <button
@@ -477,7 +483,7 @@ export function VoiceSettings({ onBusyChange }: { onBusyChange(busy: boolean): v
                 disabled={refreshing || catalogRefreshing}
                 onClick={() => void (loadError ? refresh() : refreshVoices())}
               >
-                Try again
+                {uiText('Try again', '重试')}
               </Button>
             )}
           </Notice>
@@ -536,7 +542,7 @@ export function VoiceSettings({ onBusyChange }: { onBusyChange(busy: boolean): v
           <p className="field-hint">These details haven’t been saved.</p>
           <div className="dialog-actions">
             <Button type="button" variant="secondary" onClick={() => setDiscardConnection(false)}>
-              Keep editing
+              {uiText('Keep editing', '继续编辑')}
             </Button>
             <Button
               type="button"
@@ -545,7 +551,7 @@ export function VoiceSettings({ onBusyChange }: { onBusyChange(busy: boolean): v
                 setConnection(null);
               }}
             >
-              Discard
+              {uiText('Discard', '放弃更改')}
             </Button>
           </div>
         </DialogContent>
@@ -561,7 +567,7 @@ export function VoiceSettings({ onBusyChange }: { onBusyChange(busy: boolean): v
               : 'Allow Microphone in this site’s browser permissions, then return here.'}
           </p>
           <div className="dialog-actions">
-            <Button onClick={() => setPermissionHelp(false)}>Done</Button>
+            <Button onClick={() => setPermissionHelp(false)}>{uiText('Done', '已完成')}</Button>
           </div>
         </DialogContent>
       </Dialog>

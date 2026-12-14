@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { platform, uiText } from '../lib/platform';
 import type { AccountPreferences, AccountTheme } from '../../shared/account';
 import type { ModelsResponse } from '../../shared/models';
 import type { HourCycle } from '../../shared/contracts';
@@ -35,14 +36,14 @@ import {
 
 const quietKeys = ['quietHoursEnabled', 'quietStart', 'quietEnd', 'proactivePaused'] as const;
 const clocks: Array<{ value: HourCycle; label: string }> = [
-  { value: 'auto', label: 'Automatic' },
-  { value: 'h12', label: '12-hour' },
-  { value: 'h23', label: '24-hour' },
+  { value: 'auto', label: uiText('Automatic', '自动') },
+  { value: 'h12', label: uiText('12-hour', '12 小时制') },
+  { value: 'h23', label: uiText('24-hour', '24 小时制') },
 ];
 const regionLabels = {
   choose: 'Choose region',
   search: 'Search regions',
-  placeholder: 'Search country or region',
+  placeholder: uiText('Search country or region', '搜索国家或地区'),
   clear: 'Clear region search',
   list: 'Regions',
   empty: 'No regions found.',
@@ -237,11 +238,11 @@ export function GeneralPreferences({
   const theme = desktop ? native.settings?.theme : account.theme;
   const themeBusy = desktop ? native.busy || !native.settings : account.saving;
   const region = data ? (localeRegion(data.locale) ?? 'auto') : 'auto';
-  const names = new Intl.DisplayNames(['en'], { type: 'region' });
+  const names = new Intl.DisplayNames([uiText('en', 'zh-CN')], { type: 'region' });
   const regionOptions = [
     {
       value: 'auto',
-      label: `Automatic (${names.of(detected) ?? detected})`,
+      label: `${uiText('Automatic', '自动')} (${names.of(detected) ?? detected})`,
       keywords: `location ${detected}`,
     },
     ...[...new Set([region, detected, ...regions])]
@@ -255,50 +256,52 @@ export function GeneralPreferences({
     : [];
   return (
     <>
-      <section className="account-region" aria-labelledby={`${id}-appearance`}>
-        <h3 id={`${id}-appearance`}>Appearance</h3>
-        <div className="account-theme-previews" role="group" aria-label="Theme">
-          {(['system', 'light', 'dark'] as AccountTheme[]).map((value) => {
-            const Icon = value === 'system' ? Monitor : value === 'light' ? Sun : Moon;
-            const label = value[0].toUpperCase() + value.slice(1);
-            return (
-              <button
-                key={value}
-                type="button"
-                aria-label={`${label} theme`}
-                aria-pressed={theme === value}
-                disabled={themeBusy}
-                onClick={() => {
-                  setError('');
-                  void (desktop ? native.save({ theme: value }) : account.onTheme(value)).catch(
-                    (cause) => {
-                      if (active.current) setError(errorMessage(cause));
-                    },
-                  );
-                }}
-              >
-                <ThemePreview theme={value} />
-                <span className="account-theme-label">
-                  <Icon size={18} aria-hidden="true" />
-                  {label}
-                  <span className="account-theme-check">
-                    {theme === value && <Check size={14} aria-hidden="true" />}
+      {!platform && (
+        <section className="account-region" aria-labelledby={`${id}-appearance`}>
+          <h3 id={`${id}-appearance`}>Appearance</h3>
+          <div className="account-theme-previews" role="group" aria-label="Theme">
+            {(['system', 'light', 'dark'] as AccountTheme[]).map((value) => {
+              const Icon = value === 'system' ? Monitor : value === 'light' ? Sun : Moon;
+              const label = value[0].toUpperCase() + value.slice(1);
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  aria-label={`${label} theme`}
+                  aria-pressed={theme === value}
+                  disabled={themeBusy}
+                  onClick={() => {
+                    setError('');
+                    void (desktop ? native.save({ theme: value }) : account.onTheme(value)).catch(
+                      (cause) => {
+                        if (active.current) setError(errorMessage(cause));
+                      },
+                    );
+                  }}
+                >
+                  <ThemePreview theme={value} />
+                  <span className="account-theme-label">
+                    <Icon size={18} aria-hidden="true" />
+                    {label}
+                    <span className="account-theme-check">
+                      {theme === value && <Check size={14} aria-hidden="true" />}
+                    </span>
                   </span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-        {desktop && desktopZoomAvailable() && <FontSizeControls />}
-      </section>
+                </button>
+              );
+            })}
+          </div>
+          {desktop && desktopZoomAvailable() && <FontSizeControls />}
+        </section>
+      )}
       <section className="account-region" aria-labelledby={`${id}-date`}>
         <header className="settings-subheading">
-          <h3 id={`${id}-date`}>Date & time</h3>
+          <h3 id={`${id}-date`}>{uiText('Date & time', '日期和时间')}</h3>
           {format && (
             <time
               className="settings-date-example"
               dateTime={example.toISOString()}
-              aria-label="Date and time example"
+              aria-label={uiText('Date and time example', '日期和时间示例')}
             >
               <span>{formatCalendarDate(dayKey(example, format), format)}</span>
               <span>{formatTime(example, format)}</span>
@@ -308,7 +311,7 @@ export function GeneralPreferences({
         {data && format ? (
           <>
             <div className="account-preference-row">
-              <label id={`${id}-region`}>Region</label>
+              <label id={`${id}-region`}>{uiText('Region', '地区')}</label>
               <SearchPicker
                 value={region}
                 options={regionOptions}
@@ -321,9 +324,11 @@ export function GeneralPreferences({
                 }}
               />
             </div>
-            <p className="field-hint">Date and number formatting.</p>
+            <p className="field-hint">
+              {uiText('Date and number formatting.', '控制日期和数字的显示格式。')}
+            </p>
             <div className="account-preference-row">
-              <span id={`${id}-clock`}>Clock</span>
+              <span id={`${id}-clock`}>{uiText('Clock', '时间制式')}</span>
               <div className="settings-segmented" role="group" aria-labelledby={`${id}-clock`}>
                 {clocks.map((option) => (
                   <Button
@@ -343,7 +348,7 @@ export function GeneralPreferences({
               </div>
             </div>
             <div className="account-preference-row">
-              <span id={`${id}-zone`}>Time zone</span>
+              <span id={`${id}-zone`}>{uiText('Time zone', '时区')}</span>
               <TimeZonePicker
                 value={format.timeZone}
                 zones={zones}
@@ -354,7 +359,9 @@ export function GeneralPreferences({
                 }}
               />
             </div>
-            <p className="field-hint">Used for schedules and quiet hours.</p>
+            <p className="field-hint">
+              {uiText('Used for schedules and quiet hours.', '用于定时任务和免打扰时段。')}
+            </p>
           </>
         ) : loading ? (
           <Loading />
@@ -362,7 +369,7 @@ export function GeneralPreferences({
           <Notice>
             {loadError || 'Date and time settings could not be loaded.'}
             <Button variant="ghost" size="sm" onClick={() => void refresh()}>
-              Try again
+              {uiText('Try again', '重试')}
             </Button>
           </Notice>
         )}
@@ -401,28 +408,28 @@ export function GeneralPreferences({
         </section>
       )}
       <section className="account-region account-links" aria-labelledby={`${id}-community`}>
-        <h3 id={`${id}-community`}>Community</h3>
+        <h3 id={`${id}-community`}>{uiText('Community', '社区')}</h3>
         <p className="field-hint">
-          Talk with other Nod users on{' '}
+          {uiText('Talk with other Nod users on', '与其他 Nod 用户交流')}{' '}
           <a href={communityLinks.discord} target="_blank" rel="noreferrer">
             Discord
           </a>{' '}
-          or share ideas in the{' '}
+          {uiText('or share ideas in the', '或前往')}{' '}
           <a href={communityLinks.forum} target="_blank" rel="noreferrer">
-            n8n Labs forum
+            {uiText('n8n Labs forum', 'n8n Labs 论坛分享想法')}
           </a>
           .
         </p>
       </section>
       <section className="account-region account-links" aria-labelledby={`${id}-legal`}>
-        <h3 id={`${id}-legal`}>Legal</h3>
+        <h3 id={`${id}-legal`}>{uiText('Legal', '法律信息')}</h3>
         <p className="field-hint">
           <a href={legalLinks.terms} target="_blank" rel="noreferrer">
-            Terms of Use
+            {uiText('Terms of Use', '使用条款')}
           </a>
           {' · '}
           <a href={legalLinks.privacy} target="_blank" rel="noreferrer">
-            Privacy policy
+            {uiText('Privacy policy', '隐私政策')}
           </a>
         </p>
       </section>
@@ -469,22 +476,22 @@ export function QuietHours() {
       ? []
       : [
           {
-            label: 'Automatic preparation',
-            before: data.proactivePaused ? 'Off' : 'On',
-            after: draft.proactivePaused ? 'Off' : 'On',
+            label: uiText('Automatic preparation', '自动准备'),
+            before: data.proactivePaused ? uiText('Off', '关闭') : uiText('On', '开启'),
+            after: draft.proactivePaused ? uiText('Off', '关闭') : uiText('On', '开启'),
           },
           {
-            label: 'Quiet hours',
-            before: data.quietHoursEnabled ? 'On' : 'Off',
-            after: draft.quietHoursEnabled ? 'On' : 'Off',
+            label: uiText('Quiet hours', '免打扰时段'),
+            before: data.quietHoursEnabled ? uiText('On', '开启') : uiText('Off', '关闭'),
+            after: draft.quietHoursEnabled ? uiText('On', '开启') : uiText('Off', '关闭'),
           },
           {
-            label: 'From',
+            label: uiText('From', '开始'),
             before: formatClockTime(data.quietStart, format),
             after: formatClockTime(draft.quietStart, format),
           },
           {
-            label: 'Until',
+            label: uiText('Until', '结束'),
             before: formatClockTime(data.quietEnd, format),
             after: formatClockTime(draft.quietEnd, format),
           },
@@ -541,7 +548,7 @@ export function QuietHours() {
       <Notice>
         {loadError || 'Quiet hours could not be loaded.'}
         <Button variant="ghost" size="sm" onClick={() => void refresh()}>
-          Try again
+          {uiText('Try again', '重试')}
         </Button>
       </Notice>
     );
@@ -549,7 +556,7 @@ export function QuietHours() {
     <>
       <section className="account-region" aria-labelledby={`${id}-preparation`}>
         <div className="account-preference-row">
-          <span id={`${id}-preparation`}>Automatic preparation</span>
+          <span id={`${id}-preparation`}>{uiText('Automatic preparation', '自动准备')}</span>
           <Switch
             checked={!draft.proactivePaused}
             aria-labelledby={`${id}-preparation`}
@@ -558,19 +565,24 @@ export function QuietHours() {
           />
         </div>
         <p className="field-hint">
-          Prepare useful work from app changes. Spends from a $5 monthly allowance by default.
-          Change it in Usage. Turning this off also pauses automatic email checks.
+          {uiText(
+            'Prepare useful work from app changes. Spends from a $5 monthly allowance by default. Change it in Usage. Turning this off also pauses automatic email checks.',
+            '根据应用动态自动准备工作。默认每月额度为 5 美元，可在「用量」中修改。关闭后也会暂停自动检查邮件。',
+          )}
         </p>
         {!draft.proactivePaused && unpriced && (
           <Notice kind="info">
-            {unpriced} has no price, so automatic preparation can't stay within its allowance and
-            doesn't run. Choose a priced model in Models.
+            {unpriced}{' '}
+            {uiText(
+              "has no price, so automatic preparation can't stay within its allowance and doesn't run. Choose a priced model in Models.",
+              '没有价格信息，无法核算额度，自动准备暂不可用。',
+            )}
           </Notice>
         )}
       </section>
       <section className="account-region account-quiet-hours" aria-labelledby={`${id}-heading`}>
         <div className="account-preference-row">
-          <span id={`${id}-heading`}>Quiet hours</span>
+          <span id={`${id}-heading`}>{uiText('Quiet hours', '免打扰时段')}</span>
           <Switch
             checked={draft.quietHoursEnabled}
             aria-labelledby={`${id}-heading`}
@@ -579,7 +591,10 @@ export function QuietHours() {
           />
         </div>
         <p className="field-hint">
-          Pause routine preparation and notifications during these hours.
+          {uiText(
+            'Pause routine preparation and notifications during these hours.',
+            '在此时段暂停常规准备和通知。',
+          )}
         </p>
         <div
           className="account-quiet-times"
@@ -587,7 +602,7 @@ export function QuietHours() {
         >
           <TimePicker
             id={`${id}-start`}
-            label="From"
+            label={uiText('From', '开始')}
             format={format}
             value={draft.quietStart}
             savedValue={data.quietStart}
@@ -597,7 +612,7 @@ export function QuietHours() {
           />
           <TimePicker
             id={`${id}-end`}
-            label="Until"
+            label={uiText('Until', '结束')}
             format={format}
             value={draft.quietEnd}
             savedValue={data.quietEnd}

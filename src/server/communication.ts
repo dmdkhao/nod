@@ -166,7 +166,7 @@ function confirmationQuestion(value: string, data: unknown, bold = false) {
   return result + plain(text.slice(at));
 }
 
-function scheduleConfirmation(data: unknown) {
+function scheduleConfirmation(data: unknown, chinese = false) {
   const definition = (data as { details?: { scheduleDefinition?: Record<string, unknown> } })
     .details?.scheduleDefinition;
   if (!definition) return;
@@ -184,19 +184,33 @@ function scheduleConfirmation(data: unknown) {
     const label = scheduleLabel(definition.cron);
     timing = label === 'Custom timing' ? `Custom timing: ${definition.cron}` : label;
   } else if (definition.kind === 'once' && typeof definition.runAt === 'string') {
-    timing = `Once on ${new Intl.DateTimeFormat('en-GB', {
-      dateStyle: 'long',
-      timeStyle: 'medium',
-      timeZone: definition.timeZone,
-      hourCycle: 'h23',
-    }).format(new Date(definition.runAt))}\nExact instant: ${definition.runAt}`;
+    timing = `${chinese ? '仅一次，' : 'Once on '}${new Intl.DateTimeFormat(
+      chinese ? 'zh-CN' : 'en-GB',
+      {
+        dateStyle: 'long',
+        timeStyle: 'medium',
+        timeZone: definition.timeZone,
+        hourCycle: 'h23',
+      },
+    ).format(
+      new Date(definition.runAt),
+    )}\n${chinese ? '准确时间：' : 'Exact instant: '}${definition.runAt}`;
   } else throw new Error('The schedule confirmation has no complete checked timing.');
-  const summary = [
-    `Schedule: ${definition.title}`,
-    `Timing: ${timing}`,
-    `Time zone: ${definition.timeZone}`,
-    `Enabled: ${definition.enabled ? 'Yes' : 'No'}`,
-  ].join('\n');
+  const summary = (
+    chinese
+      ? [
+          `定时任务：${definition.title}`,
+          `执行时间：${timing}`,
+          `时区：${definition.timeZone}`,
+          `启用：${definition.enabled ? '是' : '否'}`,
+        ]
+      : [
+          `Schedule: ${definition.title}`,
+          `Timing: ${timing}`,
+          `Time zone: ${definition.timeZone}`,
+          `Enabled: ${definition.enabled ? 'Yes' : 'No'}`,
+        ]
+  ).join('\n');
   const instruction = confirmationText(definition.prompt);
   const fence = '`'.repeat(
     (instruction.match(/`+/g) ?? []).reduce((longest, run) => Math.max(longest, run.length + 1), 3),
@@ -205,7 +219,7 @@ function scheduleConfirmation(data: unknown) {
     instruction,
     text: [
       confirmationQuestion(summary, data),
-      `Instruction:\n\n${fence}\n${instruction}\n${fence}`,
+      `${chinese ? '执行指令：' : 'Instruction:'}\n\n${fence}\n${instruction}\n${fence}`,
     ].join('\n\n'),
   };
 }
@@ -476,7 +490,11 @@ export function createCommunication(options: {
       }
       if (purpose === 'confirmation') {
         const modelQuestion = confirmationQuestion(drafted.data.text, description, true);
-        drafted.data.text = schedule ? `${schedule.text}\n\n${modelQuestion}` : modelQuestion;
+        const card =
+          schedule && process.env.NOD_PLATFORM_ORIGIN && /\p{Script=Han}/u.test(modelQuestion)
+            ? scheduleConfirmation(description, true)
+            : schedule;
+        drafted.data.text = card ? `${card.text}\n\n${modelQuestion}` : modelQuestion;
         if ('question' in drafted.data && typeof drafted.data.question === 'string')
           drafted.data.question = confirmationQuestion(drafted.data.question, description, true);
         if ('action' in drafted.data)

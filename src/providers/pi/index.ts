@@ -709,6 +709,14 @@ export function createPiAgent(options: {
         model.api === 'anthropic-messages' &&
         last !== undefined &&
         Date.now() - last.timestamp < longCache;
+      if (process.env.NOD_PLATFORM_ORIGIN && model.id === 'platform-default') {
+        const stream = runtime.streamSimple.bind(runtime);
+        runtime.streamSimple = (target, context, options) =>
+          stream(target, context, {
+            ...options,
+            headers: { ...options?.headers, 'x-nod-turn': input.turnId },
+          });
+      }
       const scheduleCache = model.api === 'anthropic-messages' ? input.scheduleCache : undefined;
       if (keepCache || scheduleCache === 'long') {
         const stream = runtime.streamSimple.bind(runtime);

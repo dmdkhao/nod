@@ -1,3 +1,4 @@
+import { chinese, uiText } from '../lib/platform';
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   CalendarClock,
@@ -17,7 +18,7 @@ import {
   X,
 } from '../components/icons';
 import {
-  areaLabels,
+  areaLabels as englishAreas,
   memoryAreas,
   noteChars,
   skillChars,
@@ -71,22 +72,33 @@ export type MemoryNavigationState = {
   detailsOpen: boolean;
 };
 
+const areaLabels = chinese
+  ? { about: '关于你', preferences: '偏好', people: '人物', routines: '习惯', lessons: '经验' }
+  : englishAreas;
 const stages: Array<{ id: Stage; label: string; hint: string }> = [
   {
     id: 'tentative',
-    label: 'Mentioned once',
+    label: uiText('Mentioned once', '提过一次'),
     hint: 'Heard once. A guess until you confirm it or say it again.',
   },
-  { id: 'observed', label: 'Learned', hint: 'Heard in two or more messages. Nod uses it.' },
-  { id: 'stated', label: 'Confirmed', hint: 'You said it, wrote it or confirmed it.' },
+  {
+    id: 'observed',
+    label: uiText('Learned', '已学习'),
+    hint: 'Heard in two or more messages. Nod uses it.',
+  },
+  {
+    id: 'stated',
+    label: uiText('Confirmed', '已确认'),
+    hint: 'You said it, wrote it or confirmed it.',
+  },
   {
     id: 'archive',
-    label: 'Let go',
+    label: uiText('Let go', '已忘记'),
     hint: 'Replaced, expired or not mentioned for 60 days. You can bring it back.',
   },
   {
     id: 'skills',
-    label: 'Skills',
+    label: uiText('Skills', '技能'),
     hint: 'How Nod did a task, written by Nod from what it did and read. It follows them next time.',
   },
 ];
@@ -157,7 +169,7 @@ function Stages({
         aria-pressed={!selected}
         onClick={() => onSelect(null)}
       >
-        All
+        {uiText('All', '全部')}
         <span className="memory-stage-count">
           {counts.tentative + counts.observed + counts.stated}
         </span>
@@ -244,7 +256,7 @@ function MemoryDetails({
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
       <summary>
-        Details
+        {uiText('Details', '详情')}
         <ChevronDown size={14} aria-hidden="true" />
       </summary>
       <dl>
@@ -255,7 +267,7 @@ function MemoryDetails({
           </dd>
         </div>
         <div>
-          <dt>{task !== undefined ? 'Original task' : 'Source'}</dt>
+          <dt>{task !== undefined ? 'Original task' : uiText('Source', '来源')}</dt>
           <dd>
             {task !== undefined ? (
               task || 'Source unavailable.'
@@ -287,7 +299,7 @@ function Back({ onBack, disabled }: { onBack?: () => void; disabled?: boolean })
   return onBack ? (
     <Button variant="ghost" size="sm" className="memory-back" disabled={disabled} onClick={onBack}>
       <ChevronLeft size={16} aria-hidden="true" />
-      Memory
+      {uiText('Memory', '记忆')}
     </Button>
   ) : null;
 }
@@ -509,7 +521,7 @@ function NoteDetail({
             }
           }}
         >
-          <Field label="Note">
+          <Field label={uiText('Note', '记忆')}>
             <textarea
               className="input"
               value={text}
@@ -519,7 +531,7 @@ function NoteDetail({
               onChange={(event) => setText(event.target.value)}
             />
           </Field>
-          <Field label="Keep until">
+          <Field label={uiText('Keep until', '保留至')}>
             <input
               className="input"
               type="date"
@@ -530,10 +542,10 @@ function NoteDetail({
           </Field>
           <div className="memory-actions">
             <Button type="submit" size="sm" disabled={busy || !text.trim() || !dirty}>
-              Save
+              {uiText('Save', '保存')}
             </Button>
             <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={discard}>
-              Cancel
+              {uiText('Cancel', '取消')}
             </Button>
           </div>
         </form>
@@ -549,7 +561,7 @@ function NoteDetail({
           onClick={() => edit('input')}
         >
           <CalendarClock size={15} aria-hidden="true" />
-          Keep until {formatCalendarDate(note.expires, format)}
+          {uiText('Keep until', '保留至')} {formatCalendarDate(note.expires, format)}
         </Button>
       )}
       {error && <Notice>{error}</Notice>}
@@ -563,7 +575,7 @@ function NoteDetail({
               disabled={busy}
               onClick={() => void run(onForget)}
             >
-              Forget note
+              {uiText('Forget note', '忘记这条记忆')}
             </Button>
             <Button variant="ghost" size="sm" disabled={busy} onClick={discard}>
               Keep note
@@ -575,7 +587,7 @@ function NoteDetail({
           <div className="memory-actions">
             <Button variant="outline" size="sm" disabled={busy} onClick={() => edit()}>
               <PenLine size={15} aria-hidden="true" />
-              Edit
+              {uiText('Edit', '编辑')}
             </Button>
           </div>
         )
@@ -639,7 +651,7 @@ function ArchivedDetail({
       <div className="memory-detail-header">
         <p className="memory-status">
           <MemoryMark stage="archive" />
-          Let go
+          {uiText('Let go', '已忘记')}
         </p>
         <ActionMenu
           label="Archived note options"
@@ -689,7 +701,7 @@ function ArchivedDetail({
               disabled={busy}
               onClick={() => void run(onForget)}
             >
-              Forget note
+              {uiText('Forget note', '忘记这条记忆')}
             </Button>
             <Button variant="ghost" size="sm" disabled={busy} onClick={() => setForgetting(false)}>
               Keep note
@@ -861,10 +873,10 @@ function SkillDetail({
               size="sm"
               disabled={busy || !description.trim() || !body.trim() || !dirty}
             >
-              Save
+              {uiText('Save', '保存')}
             </Button>
             <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={discard}>
-              Cancel
+              {uiText('Cancel', '取消')}
             </Button>
           </div>
         </form>
@@ -961,7 +973,7 @@ function AddNote({
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="memory-dialog" aria-describedby={undefined} data-analytics-private>
-        <DialogTitle>Add a note</DialogTitle>
+        <DialogTitle>{uiText('Add a note', '添加一条记忆')}</DialogTitle>
         <form className="memory-form" onSubmit={submit}>
           <textarea
             className="input"
@@ -969,7 +981,7 @@ function AddNote({
             maxLength={noteChars}
             rows={3}
             placeholder="I prefer an aisle seat"
-            aria-label="Note"
+            aria-label={uiText('Note', '记忆')}
             autoFocus
             onChange={(event) => setText(event.target.value)}
           />
@@ -987,7 +999,7 @@ function AddNote({
                 ))}
               </select>
             </Field>
-            <Field label="Keep until">
+            <Field label={uiText('Keep until', '保留至')}>
               <input
                 className="input"
                 type="date"
@@ -999,7 +1011,7 @@ function AddNote({
           </div>
           {error && <Notice>{error}</Notice>}
           <Button type="submit" disabled={busy || !text.trim()}>
-            Add note
+            {uiText('Add note', '添加记忆')}
           </Button>
         </form>
       </DialogContent>
@@ -1130,8 +1142,8 @@ function ImportNotes({
                                 variant="ghost"
                                 size="icon"
                                 disabled={busy}
-                                aria-label={`${gone ? 'Keep' : 'Remove'} “${note.text}”`}
-                                title={gone ? 'Keep' : 'Remove'}
+                                aria-label={`${gone ? 'Keep' : uiText('Remove', '移除')} “${note.text}”`}
+                                title={gone ? 'Keep' : uiText('Remove', '移除')}
                                 onClick={() => toggle(note.index)}
                               >
                                 {gone ? (
@@ -1166,7 +1178,7 @@ function ImportNotes({
                     ) : (
                       <Copy size={16} aria-hidden="true" />
                     )}
-                    {copied ? 'Copied' : 'Copy prompt'}
+                    {copied ? uiText('Copied', '已复制') : 'Copy prompt'}
                   </Button>
                 </div>
                 <textarea
@@ -1193,15 +1205,15 @@ function ImportNotes({
                       requestAnimationFrame(() => answer.current?.focus());
                     }}
                   >
-                    Back
+                    {uiText('Back', '返回')}
                   </Button>
                 )}
                 <Button type="submit" disabled={busy || !kept.length}>
                   {!kept.length
                     ? reviewing
-                      ? 'Import'
+                      ? uiText('Import', '导入')
                       : 'Review notes'
-                    : `${reviewing ? 'Import' : 'Review'} ${noteCount(kept.length)}`}
+                    : `${reviewing ? uiText('Import', '导入') : uiText('Review', '检查')} ${noteCount(kept.length)}`}
                 </Button>
               </div>
             )}
@@ -1549,7 +1561,7 @@ export function Memory({
               disabled={saving > 0}
               onCheckedChange={(saving) => void setting({ saving })}
             />
-            Save new notes
+            {uiText('Save new notes', '保存新记忆')}
           </label>
           <label className="memory-setting">
             <Switch
@@ -1558,8 +1570,10 @@ export function Memory({
               onCheckedChange={(sensitive) => void setting({ sensitive })}
             />
             <span className="memory-setting-copy">
-              <span>Include sensitive details</span>
-              <span className="memory-setting-hint">Such as health, religion and politics</span>
+              <span>{uiText('Include sensitive details', '包含敏感信息')}</span>
+              <span className="memory-setting-hint">
+                {uiText('Such as health, religion and politics', '例如健康、宗教和政治信息')}
+              </span>
             </span>
           </label>
         </div>
@@ -1577,8 +1591,8 @@ export function Memory({
               className="memory-search"
               type="search"
               value={query}
-              placeholder="Search"
-              aria-label="Search memory"
+              placeholder={uiText('Search', '搜索')}
+              aria-label={uiText('Search memory', '搜索记忆')}
               disabled={locked}
               onChange={(event) => setQuery(event.target.value)}
             />
@@ -1586,19 +1600,19 @@ export function Memory({
               ref={importButton}
               variant="ghost"
               size="sm"
-              aria-label="Import"
-              title="Import"
+              aria-label={uiText('Import', '导入')}
+              title={uiText('Import', '导入')}
               disabled={locked}
               onClick={() => setImporting(true)}
             >
               <Import size={16} aria-hidden="true" />
-              <span className="memory-bar-label">Import</span>
+              <span className="memory-bar-label">{uiText('Import', '导入')}</span>
             </Button>
             <Button
               variant="ghost"
               size="sm"
-              aria-label="Export"
-              title="Export"
+              aria-label={uiText('Export', '导出')}
+              title={uiText('Export', '导出')}
               disabled={locked || exporting}
               onClick={() => {
                 setExporting(true);
@@ -1609,11 +1623,11 @@ export function Memory({
               }}
             >
               <Download size={16} aria-hidden="true" />
-              <span className="memory-bar-label">Export</span>
+              <span className="memory-bar-label">{uiText('Export', '导出')}</span>
             </Button>
             <Button size="sm" disabled={locked} onClick={() => setAdding(true)}>
               <Plus size={16} aria-hidden="true" />
-              Add note
+              {uiText('Add note', '添加记忆')}
             </Button>
           </div>
           <Stages counts={counts} selected={stage} onSelect={filter} disabled={locked} />

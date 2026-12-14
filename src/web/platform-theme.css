@@ -1,0 +1,102 @@
+:root[data-platform='n-agents'] {
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei UI', 'Microsoft YaHei', Arial, sans-serif;
+  --text-body: 15px;
+  --card-radius: 10px;
+  --dialog-radius: 12px;
+  --input-radius: 8px;
+  --menu-radius: 10px;
+  --shadow-composer: 0 2px 10px rgb(0 0 0 / 8%);
+  --background: #f4f6fb;
+  --sidebar: #eff3fb;
+  --surface: #fff;
+  --surface-overlay: #fff;
+  --surface-inset: #edf1f8;
+  --foreground: #223149;
+  --text-secondary: #42536d;
+  --muted-foreground: #53647c;
+  --primary: #3564e7;
+  --primary-hover: #2853d0;
+  --primary-foreground: #fff;
+  --accent: #2d56c6;
+  --accent-soft: #e5edff;
+  --border: #e2e8f2;
+  --input: #d4deec;
+  --surface-subtle: var(--surface);
+  --input-background: var(--surface);
+  --hover: var(--surface-inset);
+  --control: var(--surface-inset);
+  --control-hover: var(--accent-soft);
+  --control-active: var(--accent-soft);
+  --primary-pressed: color-mix(in srgb, var(--primary-hover) 88%, var(--primary-foreground));
+  --brand-pink: var(--primary);
+  --accent-border: color-mix(in srgb, var(--primary) 48%, var(--border));
+  --link-hover: var(--primary-hover);
+  --chat-sent: var(--accent-soft);
+  --chat-sent-foreground: var(--foreground);
+  --input-hover: var(--accent-border);
+  --ring: var(--primary);
+  --selection: color-mix(in srgb, var(--primary) 28%, transparent);
+}
+
+:root[data-platform='n-agents'][data-theme='dark'] {
+  --background: #111a2a;
+  --sidebar: #172238;
+  --surface: #1a273b;
+  --surface-overlay: #202e44;
+  --surface-inset: #24324a;
+  --foreground: #e5edf9;
+  --text-secondary: #c5d3e8;
+  --muted-foreground: #a4b4cc;
+  --primary: #9bb8ff;
+  --primary-hover: #b4caff;
+  --primary-foreground: #14223e;
+  --accent: #bad0ff;
+  --accent-soft: #2a3b5b;
+  --border: #314159;
+  --input: #40526d;
+}
+
+:root[data-platform='n-agents'][data-theme='dark'] .dialog-content {
+  --border: #314159;
+}
+
+:root[data-platform='n-agents'] {
+  & .composer,
+  & .chat-page .message .message-body,
+  & .task-bubble {
+    border-radius: 14px;
+  }
+
+  & .sidebar .nav-link {
+    border-radius: var(--control-radius);
+    padding-inline: 14px;
+  }
+
+  & .sidebar .nav-link-active {
+    color: var(--accent);
+  }
+
+  & .nav-link > svg,
+  & .nav-link .nav-icon > svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.75;
+  }
+
+  & .sidebar .brand-glyph {
+    width: 32px;
+    height: 32px;
+  }
+
+  @media (min-width: 641px) {
+    & .sidebar-collapsed .sidebar {
+      width: 72px;
+    }
+
+    & .sidebar-collapsed .brand {
+      padding-inline: 8px;
+    }
+  }
+}

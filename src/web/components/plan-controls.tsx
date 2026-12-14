@@ -1,3 +1,4 @@
+import { uiText } from '../lib/platform';
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { LoaderCircle, Pencil, Plus } from './icons';
 import type { PhoneOffer, Schedule } from '../../shared/contracts';
@@ -108,7 +109,7 @@ export function PlanToast() {
                 value.undo!();
               }}
             >
-              Undo
+              {uiText('Undo', '撤销')}
             </Button>
           )}
         </Notice>
@@ -248,11 +249,11 @@ function pauseNote(pausing: boolean, title: string) {
 }
 
 const frequencies = [
-  { value: 'daily', label: 'Every day' },
-  { value: 'weekdays', label: 'Weekdays' },
-  { value: 'weekends', label: 'Weekends' },
-  { value: 'weekly', label: 'Every week' },
-  { value: 'monthly', label: 'Every month' },
+  { value: 'daily', label: uiText('Every day', '每天') },
+  { value: 'weekdays', label: uiText('Weekdays', '工作日') },
+  { value: 'weekends', label: uiText('Weekends', '周末') },
+  { value: 'weekly', label: uiText('Every week', '每周') },
+  { value: 'monthly', label: uiText('Every month', '每月') },
 ];
 
 function SchedulePicker({
@@ -290,7 +291,9 @@ function SchedulePicker({
 export function PauseSwitch({ schedule, change }: { schedule: Schedule; change: ScheduleChange }) {
   return (
     <>
-      {change.busy && <LoaderCircle size={16} className="spin" aria-label="Saving" />}
+      {change.busy && (
+        <LoaderCircle size={16} className="spin" aria-label={uiText('Saving', '保存中')} />
+      )}
       {change.uncertain && (
         <>
           <Button
@@ -308,7 +311,7 @@ export function PauseSwitch({ schedule, change }: { schedule: Schedule; change: 
               disabled={change.busy}
               onClick={() => void change.retry()}
             >
-              Try again
+              {uiText('Try again', '重试')}
             </Button>
           )}
         </>
@@ -353,7 +356,7 @@ export function ScheduleEditor({
           aria-label={`Edit schedule ${schedule.title}`}
         >
           <Pencil size={16} aria-hidden="true" />
-          Edit schedule
+          {uiText('Edit schedule', '编辑定时任务')}
         </Button>
       </DialogTrigger>
       {editing && (
@@ -362,7 +365,7 @@ export function ScheduleEditor({
           aria-describedby={undefined}
           aria-busy={change.busy}
         >
-          <DialogTitle>Edit schedule</DialogTitle>
+          <DialogTitle>{uiText('Edit schedule', '编辑定时任务')}</DialogTitle>
           <ScheduleEditorForm schedule={editing} change={change} onClose={() => setEditing(null)} />
         </DialogContent>
       )}
@@ -501,7 +504,7 @@ function ScheduleEditorForm({
       }}
     >
       <div className="schedule-editor-fields">
-        <Field label="Name">
+        <Field label={uiText('Name', '名称')}>
           <Input
             value={draft.title}
             maxLength={160}
@@ -510,7 +513,7 @@ function ScheduleEditorForm({
             onChange={(event) => update({ title: event.target.value })}
           />
         </Field>
-        <Field label="What Nod should do">
+        <Field label={uiText('What Nod should do', '助手要做什么')}>
           <textarea
             className="input"
             rows={4}
@@ -520,7 +523,11 @@ function ScheduleEditorForm({
             onChange={(event) => update({ prompt: event.target.value })}
           />
         </Field>
-        <div className="schedule-editor-timing" role="group" aria-label="Timing">
+        <div
+          className="schedule-editor-timing"
+          role="group"
+          aria-label={uiText('Timing', '执行时间')}
+        >
           <div
             className="schedule-timing-fields"
             data-columns={
@@ -533,7 +540,7 @@ function ScheduleEditorForm({
             }
           >
             {schedule.kind === 'once' ? (
-              <Field label="Date">
+              <Field label={uiText('Date', '日期')}>
                 <Input
                   type="date"
                   value={draft.date}
@@ -544,11 +551,14 @@ function ScheduleEditorForm({
               </Field>
             ) : (
               <SchedulePicker
-                label="Repeat"
+                label={uiText('Repeat', '重复')}
                 value={draft.frequency}
                 options={
                   initial.frequency === 'custom'
-                    ? [...frequencies, { value: 'custom', label: 'Custom schedule' }]
+                    ? [
+                        ...frequencies,
+                        { value: 'custom', label: uiText('Custom schedule', '自定义计划') },
+                      ]
                     : frequencies
                 }
                 disabled={locked}
@@ -562,7 +572,7 @@ function ScheduleEditorForm({
             )}
             {schedule.kind === 'recurring' && draft.frequency === 'weekly' && (
               <SchedulePicker
-                label="Day"
+                label={uiText('Day', '日期')}
                 value={draft.day}
                 options={[1, 2, 3, 4, 5, 6, 0].map((day) => ({
                   value: String(day),
@@ -574,7 +584,7 @@ function ScheduleEditorForm({
             )}
             {schedule.kind === 'recurring' && draft.frequency === 'monthly' && (
               <SchedulePicker
-                label="Day of month"
+                label={uiText('Day of month', '每月几号')}
                 value={draft.day}
                 options={Array.from({ length: 31 }, (_, index) => ({
                   value: String(index + 1),
@@ -585,7 +595,7 @@ function ScheduleEditorForm({
               />
             )}
             {(schedule.kind === 'once' || draft.frequency !== 'custom') && (
-              <Field label="Time">
+              <Field label={uiText('Time', '时间')}>
                 <Input
                   type="time"
                   value={draft.time}
@@ -597,7 +607,7 @@ function ScheduleEditorForm({
             )}
             <div className="schedule-timing-field schedule-time-zone">
               <span className="field-label" id={timeZoneLabel}>
-                Time zone
+                {uiText('Time zone', '时区')}
               </span>
               <TimeZonePicker
                 value={draft.timeZone}
@@ -670,7 +680,7 @@ function ScheduleEditorForm({
                       })
                     }
                   >
-                    Try again
+                    {uiText('Try again', '重试')}
                   </Button>
                 )}
               </>
@@ -680,13 +690,13 @@ function ScheduleEditorForm({
       </div>
       <div className="schedule-timing-actions">
         <Button type="button" variant="ghost" disabled={change.busy} onClick={onClose}>
-          Cancel
+          {uiText('Cancel', '取消')}
         </Button>
         <Button
           type="submit"
           disabled={!dirty || locked || !draft.title.trim() || !draft.prompt.trim()}
         >
-          {change.busy ? 'Saving…' : 'Save changes'}
+          {change.busy ? uiText('Saving…', '正在保存…') : uiText('Save changes', '保存更改')}
         </Button>
       </div>
     </form>
@@ -798,7 +808,7 @@ function TaskScheduleForm({
       {draft ? (
         <>
           <p className="field-hint">Review the original requests and adapt them for future runs.</p>
-          <Field label="Name">
+          <Field label={uiText('Name', '名称')}>
             <Input
               value={draft.title}
               disabled={busy}
@@ -830,9 +840,12 @@ function TaskScheduleForm({
           )}
           <div className="schedule-timing-fields">
             <SchedulePicker
-              label="Repeat"
+              label={uiText('Repeat', '重复')}
               value={frequency}
-              options={[{ value: '', label: 'Choose frequency' }, ...frequencies]}
+              options={[
+                { value: '', label: uiText('Choose frequency', '选择频率') },
+                ...frequencies,
+              ]}
               disabled={busy}
               onChange={(value) => {
                 setFrequency(value as ScheduleFrequency);
@@ -841,7 +854,11 @@ function TaskScheduleForm({
             />
             {(frequency === 'weekly' || frequency === 'monthly') && (
               <SchedulePicker
-                label={frequency === 'weekly' ? 'Day' : 'Day of month'}
+                label={
+                  frequency === 'weekly'
+                    ? uiText('Day', '日期')
+                    : uiText('Day of month', '每月几号')
+                }
                 value={day}
                 options={
                   frequency === 'weekly'
@@ -858,7 +875,7 @@ function TaskScheduleForm({
                 onChange={setDay}
               />
             )}
-            <Field label="Time">
+            <Field label={uiText('Time', '时间')}>
               <Input
                 type="time"
                 value={time}
@@ -869,7 +886,7 @@ function TaskScheduleForm({
             </Field>
             <div className="schedule-timing-field schedule-time-zone">
               <span className="field-label" id={zoneLabel}>
-                Time zone
+                {uiText('Time zone', '时区')}
               </span>
               <TimeZonePicker
                 value={timeZone}
@@ -903,14 +920,14 @@ function TaskScheduleForm({
               size="sm"
               onClick={() => setAttempt((value) => value + 1)}
             >
-              Try again
+              {uiText('Try again', '重试')}
             </Button>
           )}
         </Notice>
       )}
       <div className="schedule-timing-actions">
         <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={onClose}>
-          Cancel
+          {uiText('Cancel', '取消')}
         </Button>
         {uncertain && (
           <Button
@@ -923,12 +940,12 @@ function TaskScheduleForm({
               navigate('/tasks');
             }}
           >
-            View schedules
+            {uiText('View schedules', '查看定时任务')}
           </Button>
         )}
         {draft && (
           <Button type="submit" size="sm" disabled={busy || !valid}>
-            {busy ? 'Creating…' : 'Create schedule'}
+            {busy ? uiText('Creating…', '正在创建…') : uiText('Create schedule', '创建定时任务')}
           </Button>
         )}
       </div>
@@ -951,7 +968,7 @@ export function ScheduleTask({ taskId, onCreated }: { taskId: string; onCreated?
   ) : (
     <div className="saved-plan-footer">
       <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>
-        Schedule task
+        {uiText('Schedule task', '安排任务')}
       </Button>
     </div>
   );
@@ -963,12 +980,15 @@ export function NewPlan({ onAsk }: { onAsk(text: string): void }) {
       size="sm"
       onClick={() =>
         onAsk(
-          'Help me create a schedule. Ask me one question at a time to work out what to do and when.',
+          uiText(
+            'Help me create a schedule. Ask me one question at a time to work out what to do and when.',
+            '帮我创建一个定时任务。请每次问我一个问题，确认任务内容和时间。',
+          ),
         )
       }
     >
       <Plus size={16} aria-hidden="true" />
-      New schedule
+      {uiText('New schedule', '新建定时任务')}
     </Button>
   );
 }

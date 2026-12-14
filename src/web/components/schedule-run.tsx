@@ -8,6 +8,7 @@ import {
   captureAnalytics,
   type ScheduleNoticeKind,
 } from '../lib/analytics';
+import { platform, uiText } from '../lib/platform';
 import { ModelFailureInline } from './model-failure';
 import { api, errorMessage } from '../lib/api';
 import { formatDateTime, formatTime, useDateFormat } from '../lib/date-format';
@@ -89,7 +90,7 @@ function RunNow({ run, onStarted }: { run: ScheduleRunPresentation; onStarted: (
         onClick={() => void start()}
       >
         <Play size={14} aria-hidden="true" />
-        {state === 'busy' ? 'Starting…' : 'Run now'}
+        {state === 'busy' ? uiText('Starting…', '正在启动…') : uiText('Run now', '立即执行')}
       </Button>
       {error && (
         <p className="schedule-run-error" role="alert">
@@ -184,7 +185,7 @@ export function ScheduleRunTrack({ run }: { run: ScheduleRunPresentation }) {
               Keep schedules running while this computer sleeps
             </a>
           )}
-          {run.link === 'models' && (
+          {!platform && run.link === 'models' && (
             <a className="schedule-run-hint" href="/settings/models" onClick={followed('models')}>
               Check the model in {appPages['/settings/models']}
             </a>

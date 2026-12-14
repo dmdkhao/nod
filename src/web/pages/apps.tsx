@@ -1,3 +1,4 @@
+import { uiText } from '../lib/platform';
 import { PageTitle } from '../components/page-title';
 import { useEffect, useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
@@ -223,7 +224,7 @@ export function Apps({
       setError(
         outcome === 'cancelled'
           ? 'Connection cancelled. Try again.'
-          : 'The app could not connect. Try again.',
+          : uiText('The app could not connect. Try again.', '应用连接失败，请重试。'),
       );
     url.searchParams.delete('connection');
     url.searchParams.delete('service');
@@ -530,6 +531,18 @@ export function Apps({
     (button ?? appSearch.current)?.focus({ preventScroll: true });
   }
 
+  const descriptions: Record<string, string> = {
+    gmail: '查找邮件，跟进回复。',
+    googlecalendar: '安排日程，跟进会议变动。',
+    googledrive: '查找文件，随时访问文档。',
+    googlesheets: '读取和更新电子表格。',
+    googledocs: '处理笔记和文档。',
+    slack: '查找对话，跟进团队动态。',
+    notion: '查找并处理页面和数据库。',
+    linear: '查找并处理项目和事项。',
+    n8n: '构建、测试和运行工作流与智能体。',
+    outlook: '阅读邮件，安排日程。',
+  };
   function cards(items: typeof groups, catalogCards = false) {
     return (
       <div className={catalogCards ? 'app-grid app-catalog-grid' : 'app-grid'}>
@@ -548,12 +561,18 @@ export function Apps({
               className="app-card"
               name={service.name}
               logo={<ServiceLogo {...service} />}
-              description={service.description}
+              description={uiText(
+                service.description ?? '',
+                descriptions[service.slug] ?? service.description ?? '',
+              )}
               badge={
                 service.status === 'not_configured' && (
-                  <Tooltip content="Sign-in unavailable">
+                  <Tooltip content={uiText('Sign-in unavailable', '无法登录')}>
                     <span className="app-card-attention">
-                      <AlertCircle size={14} aria-label="Sign-in unavailable" />
+                      <AlertCircle
+                        size={14}
+                        aria-label={uiText('Sign-in unavailable', '无法登录')}
+                      />
                     </span>
                   </Tooltip>
                 )
@@ -599,7 +618,9 @@ export function Apps({
                         : void connect(service, 'apps')
                     }
                   >
-                    {busy === `connect:${service.slug}` ? 'Opening…' : 'Connect'}
+                    {busy === `connect:${service.slug}`
+                      ? uiText('Opening…', '正在打开…')
+                      : uiText('Connect', '连接')}
                   </Button>
                 )
               }
@@ -623,7 +644,7 @@ export function Apps({
           onClick={(event) => openManualMcp(event.currentTarget)}
         >
           <Plus size={16} aria-hidden="true" />
-          Connect MCP
+          {uiText('Connect MCP', '连接 MCP')}
         </Button>
       </header>
       {configuration && <SetupNotice configuration={configuration} />}
@@ -639,7 +660,7 @@ export function Apps({
                 navigate('/');
               }}
             >
-              Open chat
+              {uiText('Open chat', '打开聊天')}
             </Button>
           </div>
         </Notice>
@@ -650,14 +671,14 @@ export function Apps({
           {loadError}{' '}
           {!connections && (
             <Button variant="ghost" size="sm" disabled={loading} onClick={() => void refresh()}>
-              Retry
+              {uiText('Retry', '重试')}
             </Button>
           )}
         </Notice>
       )}
       {!connections ? (
         loading ? (
-          <Loading label="Checking apps…" />
+          <Loading label={uiText('Checking apps…', '正在检查应用…')} />
         ) : null
       ) : (
         <>
@@ -665,11 +686,11 @@ export function Apps({
             id={tabsId}
             panelId={`${tabsId}-panel`}
             className="apps-views"
-            label="App views"
+            label={uiText('App views', '应用视图')}
             value={view}
             items={[
-              { value: 'all', label: 'All', count: groups.length },
-              { value: 'connected', label: 'Connected', count: connectedCount },
+              { value: 'all', label: uiText('All', '全部'), count: groups.length },
+              { value: 'connected', label: uiText('Connected', '已连接'), count: connectedCount },
             ]}
             onValueChange={(value) => {
               selectView(value);
@@ -680,8 +701,8 @@ export function Apps({
             <SearchField
               inputRef={appSearch}
               type="search"
-              aria-label="Search apps"
-              placeholder="Search apps"
+              aria-label={uiText('Search apps', '搜索应用')}
+              placeholder={uiText('Search apps', '搜索应用')}
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
@@ -694,18 +715,18 @@ export function Apps({
             />
             <SearchPicker
               multiple
-              triggerLabel="Categories"
+              triggerLabel={uiText('Categories', '分类')}
               icon={<ListFilter size={16} aria-hidden="true" />}
               className="app-category-trigger"
               value={selectedCategories}
               options={categories.map((value) => ({ value, label: categoryLabel(value) }))}
               labels={{
-                choose: 'Filter by categories',
-                search: 'Search categories',
-                placeholder: 'Search categories',
-                clear: 'Clear category search',
-                list: 'App categories',
-                empty: 'No matching categories.',
+                choose: uiText('Filter by categories', '按分类筛选'),
+                search: uiText('Search categories', '搜索分类'),
+                placeholder: uiText('Search categories', '搜索分类'),
+                clear: uiText('Clear category search', '清空分类搜索'),
+                list: uiText('App categories', '应用分类'),
+                empty: uiText('No matching categories.', '无匹配的分类。'),
               }}
               onChange={(values) => {
                 setSelectedCategories(values);
@@ -714,7 +735,10 @@ export function Apps({
             />
           </div>
           {selectedCategories.length > 0 && (
-            <div className="app-category-filters" aria-label="Selected categories">
+            <div
+              className="app-category-filters"
+              aria-label={uiText('Selected categories', '已选分类')}
+            >
               {selectedCategories.map((name) => (
                 <Button
                   key={name}
@@ -729,7 +753,7 @@ export function Apps({
                 </Button>
               ))}
               <Button variant="ghost" size="sm" onClick={clearCategories}>
-                Clear all
+                {uiText('Clear all', '清除全部')}
               </Button>
             </div>
           )}
@@ -742,26 +766,26 @@ export function Apps({
           >
             {view === 'all' && catalogError && (
               <Notice>
-                More apps could not be loaded. {catalogError}{' '}
+                {uiText('More apps could not be loaded.', '暂时无法加载更多应用。')} {catalogError}{' '}
                 <Button
                   variant="ghost"
                   size="sm"
                   disabled={catalogLoading || catalogRefreshing}
                   onClick={() => void refreshCatalog()}
                 >
-                  Retry
+                  {uiText('Retry', '重试')}
                 </Button>
               </Notice>
             )}
             {connected.length > 0 && (
-              <section className="apps-group" aria-label="Connected apps">
-                {view === 'all' && <h2 id="apps-connected">Connected</h2>}
+              <section className="apps-group" aria-label={uiText('Connected apps', '已连接的应用')}>
+                {view === 'all' && <h2 id="apps-connected">{uiText('Connected', '已连接')}</h2>}
                 {cards(connected)}
               </section>
             )}
             {view === 'all' && available.length > 0 && (
               <section className="apps-group" aria-labelledby="apps-available">
-                <h2 id="apps-available">More</h2>
+                <h2 id="apps-available">{uiText('More', '更多')}</h2>
                 {cards(available.slice(0, visibleCount), true)}
                 {available.length > visibleCount && (
                   <div className="app-catalog-end" ref={catalogEnd} aria-hidden="true" />
@@ -776,17 +800,20 @@ export function Apps({
                 <h2>
                   {hasFilters
                     ? view === 'connected'
-                      ? 'No connected apps found'
-                      : 'No apps found'
+                      ? uiText('No connected apps found', '未找到已连接的应用')
+                      : uiText('No apps found', '未找到应用')
                     : view === 'connected'
-                      ? 'No connected apps yet'
+                      ? uiText('No connected apps yet', '尚未连接应用')
                       : 'No apps available'}
                 </h2>
                 <p>
                   {hasFilters
                     ? 'Try a different search or clear your filters.'
                     : view === 'connected'
-                      ? 'Connect your first app to use it with Nod.'
+                      ? uiText(
+                          'Connect your first app to use it with Nod.',
+                          '连接第一个应用，让助手帮你使用它。',
+                        )
                       : 'Reload the catalog to check for available apps.'}
                 </p>
                 <Button
@@ -809,13 +836,13 @@ export function Apps({
                 >
                   {hasFilters
                     ? selectedCategories.length
-                      ? 'Clear filters'
-                      : 'Clear search'
+                      ? uiText('Clear filters', '清除筛选')
+                      : uiText('Clear search', '清空搜索')
                     : view === 'connected'
-                      ? 'Browse apps'
+                      ? uiText('Browse apps', '浏览应用')
                       : catalogRefreshing
                         ? 'Reloading…'
-                        : 'Reload apps'}
+                        : uiText('Reload apps', '重新加载应用')}
                 </Button>
               </div>
             )}
@@ -825,7 +852,10 @@ export function Apps({
                 className="app-connection-help"
                 name="Connect another tool"
                 logo={<MessageCircle aria-hidden="true" />}
-                description="Tell Nod what you use and get help setting it up."
+                description={uiText(
+                  'Tell Nod what you use and get help setting it up.',
+                  '告诉助手你使用的工具，它会帮你完成设置。',
+                )}
                 actions={
                   <Button
                     variant="outline"
@@ -838,7 +868,7 @@ export function Apps({
                       )
                     }
                   >
-                    Ask Nod
+                    {uiText('Ask Nod', '询问助手')}
                   </Button>
                 }
               />
@@ -883,7 +913,7 @@ export function Apps({
                 navigate('/channels?connect=whatsapp');
               }}
             >
-              Open Channels
+              {uiText('Open Channels', '打开消息渠道')}
             </Button>
           </div>
         </DialogContent>

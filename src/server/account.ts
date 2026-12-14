@@ -223,6 +223,8 @@ export function createAccountSession(options: {
     app.patch('/api/account', async (request, reply) => {
       if (!guard(request, reply)) return;
       const input = accountUpdate.parse(request.body);
+      if (process.env.NOD_PLATFORM_ORIGIN && input.theme !== undefined)
+        return reply.code(403).send({ error: '请在平台的助手配置中设置主题。' });
       const capture = snapshotAnalytics(options.analytics?.forOwner(owner));
       if (input.traces === true && options.traces !== true)
         return reply.code(400).send({ error: 'Conversation traces are not available here.' });

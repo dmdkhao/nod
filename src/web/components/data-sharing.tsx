@@ -1,3 +1,4 @@
+import { uiText } from '../lib/platform';
 import type { ReactNode } from 'react';
 import {
   ArrowUpRight,
@@ -44,7 +45,7 @@ function Item({
   );
 }
 
-const state = (on: boolean) => (on ? 'On' : 'Off');
+const state = (on: boolean) => (on ? uiText('On', '开启') : uiText('Off', '关闭'));
 
 export function DataSharing({
   usage,
@@ -59,11 +60,11 @@ export function DataSharing({
     <Dialog>
       <DialogTrigger asChild>
         <button type="button" className={className}>
-          How Nod uses your data
+          {uiText('How Nod uses your data', 'Nod 如何使用你的数据')}
         </button>
       </DialogTrigger>
       <DialogContent className="data-sharing">
-        <DialogTitle>How Nod uses your data</DialogTitle>
+        <DialogTitle>{uiText('How Nod uses your data', 'Nod 如何使用你的数据')}</DialogTitle>
         <DialogDescription>
           These switches control usage data and conversation traces. Connected services receive the
           data they need to do your work.

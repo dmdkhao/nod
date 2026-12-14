@@ -1,13 +1,14 @@
+import { uiText } from '../lib/platform';
 import { CircleCheck, CircleDashed, LoaderCircle, MessageCircle, CircleAlert } from './icons';
 import type { TurnStatus } from '../../shared/contracts';
 
 export const statusLabels: Record<TurnStatus, string> = {
-  queued: 'Queued',
-  running: 'Working',
-  waiting: 'Needs your input',
-  succeeded: 'Done',
-  failed: 'Could not finish',
-  cancelled: 'Stopped',
+  queued: uiText('Queued', '排队中'),
+  running: uiText('Working', '执行中'),
+  waiting: uiText('Needs your input', '等待你确认'),
+  succeeded: uiText('Done', '已完成'),
+  failed: uiText('Could not finish', '未能完成'),
+  cancelled: uiText('Stopped', '已停止'),
 };
 
 export function StatusIcon({ status }: { status: TurnStatus }) {

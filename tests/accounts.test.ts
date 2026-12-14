@@ -58,6 +58,40 @@ import {
   withoutSecretKeys,
 } from '../src/server/redaction.ts';
 
+test('assistant embedding requires the managed bearer and preserves cross-site rejection', async (t) => {
+  const original = process.env.NOD_PLATFORM_ORIGIN;
+  t.after(() => {
+    if (original === undefined) delete process.env.NOD_PLATFORM_ORIGIN;
+    else process.env.NOD_PLATFORM_ORIGIN = original;
+  });
+  const parent = 'http://app.demo.localhost:3100';
+  const key = randomBytes(32).toString('base64url');
+  const headers = {
+    host: 'localhost:4399',
+    authorization: `Bearer ${key}`,
+    'sec-fetch-site': 'same-site',
+  };
+  for (const value of [parent, 'https://untrusted.example.test', '']) {
+    process.env.NOD_PLATFORM_ORIGIN = value;
+    const app = Fastify();
+    t.after(() => app.close());
+    registerLocalAccess(app, 4399, { key, bearer: true });
+    app.get('/', async () => 'ok');
+    const page = await app.inject({ url: '/', headers });
+    assert.equal(
+      page.headers['content-security-policy'],
+      value === parent ? `frame-ancestors ${parent}` : "frame-ancestors 'none'",
+    );
+    const guest = await app.inject({ url: '/', headers: { host: headers.host } });
+    assert.equal(guest.headers['content-security-policy'], "frame-ancestors 'none'");
+    const denied = await app.inject({
+      url: '/',
+      headers: { ...headers, 'sec-fetch-site': 'cross-site', 'sec-fetch-dest': 'iframe' },
+    });
+    assert.equal(denied.statusCode, 403);
+  }
+});
+
 test('decision failures retain bounded HTTP and response details', async (t) => {
   const question: DecisionQuestion = {
     name: 'access',

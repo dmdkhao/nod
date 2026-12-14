@@ -1,3 +1,4 @@
+import { uiText } from '../lib/platform';
 import { useEffect, useRef, type ComponentProps } from 'react';
 import { ExternalLink } from './icons';
 import { NodGlyph } from './motion';
@@ -125,10 +126,10 @@ export function AppConnectionDialog({
             )}
             <div className="app-connect-actions">
               <Button variant="ghost" onClick={onClose}>
-                {recovery ? 'Not now' : 'Close'}
+                {recovery ? uiText('Not now', '暂时不要') : uiText('Close', '关闭')}
               </Button>
               {recovery && onRetry ? (
-                <Button onClick={onRetry}>Try again</Button>
+                <Button onClick={onRetry}>{uiText('Try again', '重试')}</Button>
               ) : canOpen ? (
                 <Button asChild>
                   <a href={signIn.url} target="_blank" rel="noreferrer" onClick={onOpened}>

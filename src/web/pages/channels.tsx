@@ -1,3 +1,4 @@
+import { uiText } from '../lib/platform';
 import { PageTitle } from '../components/page-title';
 import { useEffect, useId, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -40,12 +41,12 @@ const providers = [
   {
     id: 'telegram' as const,
     name: 'Telegram',
-    description: 'Message Nod in a private chat with your bot.',
+    description: uiText('Message Nod in a private chat with your bot.', '通过机器人私聊助手。'),
   },
   {
     id: 'whatsapp' as const,
     name: 'WhatsApp',
-    description: 'Chat with Nod in WhatsApp.',
+    description: uiText('Chat with Nod in WhatsApp.', '在 WhatsApp 中与助手聊天。'),
   },
 ];
 const channelStatus = {
@@ -75,11 +76,11 @@ function TelegramChat({ url }: { url: string }) {
   const id = useId();
   return (
     <section className="channel-chat" aria-labelledby={`${id}-title`}>
-      <h3 id={`${id}-title`}>Chat from Telegram</h3>
+      <h3 id={`${id}-title`}>{uiText('Chat from Telegram', '在 Telegram 中聊天')}</h3>
       <div className="channel-chat-actions">
         <Button asChild>
           <a href={url} target="_blank" rel="noopener noreferrer">
-            Open on this computer
+            {uiText('Open on this computer', '在本机打开')}
             <ExternalLink size={16} aria-hidden="true" />
           </a>
         </Button>
@@ -89,7 +90,7 @@ function TelegramChat({ url }: { url: string }) {
           aria-controls={`${id}-phone`}
           onClick={() => setPhone((value) => !value)}
         >
-          Scan on phone
+          {uiText('Scan on phone', '用手机扫码')}
         </Button>
       </div>
       <div className="channel-chat-phone" id={`${id}-phone`} hidden={!phone}>
@@ -295,7 +296,7 @@ function ChannelCard({
       disabled={busy}
       onClick={onReconnect}
     >
-      Reconnect
+      {uiText('Reconnect', '重新连接')}
     </Button>
   ) : null;
   return (
@@ -386,7 +387,7 @@ function ChannelCard({
               disabled={busy}
               onClick={onConnect}
             >
-              Connect
+              {uiText('Connect', '连接')}
             </Button>
           )
         )
@@ -589,14 +590,16 @@ export function Channels() {
       <header className="page-heading secondary-heading">
         <PageTitle path="/channels" />
         <p className="channel-runtime-note">
-          Nod must be running to receive messages. If Nod runs on this computer, keep the computer
-          awake.
+          {uiText(
+            'Nod must be running to receive messages. If Nod runs on this computer, keep the computer awake.',
+            '接收消息时助手需要保持运行。使用本机运行时，请保持电脑唤醒。',
+          )}
         </p>
       </header>
       {(error || loadError) && !editing && <Notice>{error || loadError}</Notice>}
       {loadError && !editing && (
         <Button variant="outline" size="sm" disabled={loading || busy} onClick={() => void load()}>
-          {loading ? 'Retrying…' : 'Retry loading'}
+          {loading ? uiText('Retrying…', '正在重试…') : 'Retry loading'}
         </Button>
       )}
       {data?.error && !data.channels.some((channel) => channel.error === data.error) && (
@@ -613,13 +616,15 @@ export function Channels() {
         <>
           {connected.length > 0 && (
             <section className="channels-group" aria-labelledby="channels-connected">
-              <h2 id="channels-connected">Your channels</h2>
+              <h2 id="channels-connected">{uiText('Your channels', '你的消息渠道')}</h2>
               {cards(connected)}
             </section>
           )}
           {available.length > 0 && (
             <section className="channels-group" aria-labelledby="channels-available">
-              <h2 id="channels-available">{connected.length ? 'More' : 'Available'}</h2>
+              <h2 id="channels-available">
+                {connected.length ? uiText('More', '更多') : uiText('Available', '可用渠道')}
+              </h2>
               {cards(available)}
             </section>
           )}
@@ -654,7 +659,9 @@ export function Channels() {
               )?.focus({ preventScroll: true });
           }}
         >
-          <DialogTitle>Disconnect {removing === 'whatsapp' ? 'WhatsApp' : 'Telegram'}?</DialogTitle>
+          <DialogTitle>
+            {uiText('Disconnect', '断开连接')} {removing === 'whatsapp' ? 'WhatsApp' : 'Telegram'}?
+          </DialogTitle>
           <DialogDescription>
             Nod will stop receiving messages here. You can connect again later.
           </DialogDescription>
@@ -669,7 +676,7 @@ export function Channels() {
               Keep connected
             </Button>
             <Button variant="destructive" disabled={busy} onClick={() => void disconnect()}>
-              {busy ? 'Disconnecting…' : 'Disconnect'}
+              {busy ? 'Disconnecting…' : uiText('Disconnect', '断开连接')}
             </Button>
           </div>
         </DialogContent>
@@ -726,7 +733,7 @@ export function Channels() {
                   )}
                   <span className="app-account-status">
                     <CircleCheck size={12} aria-hidden="true" />
-                    Connected
+                    {uiText('Connected', '已连接')}
                   </span>
                 </div>
                 <div className="app-account-actions">
@@ -750,7 +757,9 @@ export function Channels() {
                     <UserRound size={18} />
                   </span>
                   <div className="compact-account-details">
-                    <span className="channel-identity-label">Allowed account</span>
+                    <span className="channel-identity-label">
+                      {uiText('Allowed account', '允许的账号')}
+                    </span>
                     <span className="compact-account-name">
                       {telegramSetup?.pairedUser || 'Your Telegram account'}
                     </span>
@@ -825,7 +834,7 @@ export function Channels() {
                     disabled={busy || resuming}
                     onClick={() => confirmDisconnect('telegram')}
                   >
-                    Disconnect
+                    {uiText('Disconnect', '断开连接')}
                   </Button>
                 )}
                 {loadError && (
@@ -835,7 +844,7 @@ export function Channels() {
                     disabled={loading || busy || resuming}
                     onClick={() => void load()}
                   >
-                    {loading ? 'Retrying…' : 'Retry loading'}
+                    {loading ? uiText('Retrying…', '正在重试…') : 'Retry loading'}
                   </Button>
                 )}
               </div>
@@ -909,14 +918,14 @@ export function Channels() {
                     onClick={() => (step ? setStep((value) => value - 1) : close())}
                   >
                     {step ? <ArrowLeft size={16} /> : null}
-                    {step ? 'Back' : 'Cancel'}
+                    {step ? uiText('Back', '返回') : uiText('Cancel', '取消')}
                   </Button>
                   <Button type="submit" disabled={busy}>
                     {busy
                       ? 'Verifying…'
                       : step === whatsappSteps.length - 1
                         ? 'Verify and save'
-                        : 'Continue'}
+                        : uiText('Continue', '继续')}
                     {!busy && step < whatsappSteps.length - 1 && <ArrowRight size={16} />}
                   </Button>
                 </div>

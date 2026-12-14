@@ -1,3 +1,4 @@
+import { uiText } from '../lib/platform';
 import {
   useEffect,
   useMemo,
@@ -40,9 +41,9 @@ import { FeedbackEditor, type FeedbackEditorHandle } from './feedback-editor';
 import { Button, Dialog, DialogContent, DialogTitle } from './ui';
 
 const categories = [
-  { id: 'bug', title: 'Bug', icon: Bug },
-  { id: 'feature', title: 'Idea', icon: Lightbulb },
-  { id: 'other', title: 'Other', icon: MessageCircle },
+  { id: 'bug', title: uiText('Bug', '问题'), icon: Bug },
+  { id: 'feature', title: uiText('Idea', '建议'), icon: Lightbulb },
+  { id: 'other', title: uiText('Other', '其他'), icon: MessageCircle },
 ] as const;
 
 async function encodeAttachment(file: File): Promise<SubmittedAttachment> {
@@ -734,7 +735,11 @@ function FeedbackDraftDialog({
       onClick={() => void copyReport()}
     >
       <Copy size={16} aria-hidden="true" />
-      {copyStatus === 'copying' ? 'Copying…' : copyStatus === 'copied' ? 'Copied' : 'Copy report'}
+      {copyStatus === 'copying'
+        ? 'Copying…'
+        : copyStatus === 'copied'
+          ? uiText('Copied', '已复制')
+          : 'Copy report'}
     </Button>
   );
 
@@ -769,7 +774,7 @@ function FeedbackDraftDialog({
           }}
         >
           <header className="feedback-header">
-            <DialogTitle>Send feedback</DialogTitle>
+            <DialogTitle>{uiText('Send feedback', '发送反馈')}</DialogTitle>
           </header>
           <form className="feedback-form" onSubmit={sendForm}>
             <div
@@ -798,7 +803,7 @@ function FeedbackDraftDialog({
                   <div
                     className="feedback-category-options"
                     role="group"
-                    aria-label="Feedback type"
+                    aria-label={uiText('Feedback type', '反馈类型')}
                   >
                     {categories.map((item) => (
                       <button
@@ -827,10 +832,13 @@ function FeedbackDraftDialog({
                       onUpload={addAttachments}
                       placeholder={
                         kind === 'bug'
-                          ? 'What were you trying to do? What happened instead?'
+                          ? uiText(
+                              'What were you trying to do? What happened instead?',
+                              '你原本想做什么？实际发生了什么？',
+                            )
                           : kind === 'feature'
                             ? 'What would this help you do?'
-                            : 'Tell us what’s on your mind.'
+                            : uiText('Tell us what’s on your mind.', '请告诉我们你的想法。')
                       }
                     />
                     <FeedbackAttachments
@@ -868,8 +876,8 @@ function FeedbackDraftDialog({
                         type="button"
                         variant="ghost"
                         size="icon"
-                        aria-label="Attach files"
-                        title="Attach files"
+                        aria-label={uiText('Attach files', '添加附件')}
+                        title={uiText('Attach files', '添加附件')}
                         disabled={frozen}
                         onClick={() => fileInput.current?.click()}
                       >
@@ -919,7 +927,7 @@ function FeedbackDraftDialog({
                   }}
                 >
                   {receipt?.status === 'submitted' || confirmDiscard
-                    ? 'Try again'
+                    ? uiText('Try again', '重试')
                     : 'Save this draft'}
                 </button>
               </div>
@@ -969,7 +977,7 @@ function FeedbackDraftDialog({
                     disabled={!!busy}
                     onClick={() => setContextAttempt((value) => value + 1)}
                   >
-                    Try again
+                    {uiText('Try again', '重试')}
                   </button>
                 )}
               </div>
@@ -1012,7 +1020,9 @@ function FeedbackDraftDialog({
                         disabled={!!busy}
                         onClick={() => void retryAttachments()}
                       >
-                        {busy === 'repairing' ? 'Retrying…' : 'Retry attachments'}
+                        {busy === 'repairing'
+                          ? uiText('Retrying…', '正在重试…')
+                          : 'Retry attachments'}
                       </button>
                     )}
                     <button
@@ -1057,7 +1067,7 @@ function FeedbackDraftDialog({
                 }
               >
                 <Send size={16} aria-hidden="true" />
-                {busy === 'sending' ? 'Sending…' : 'Send feedback'}
+                {busy === 'sending' ? 'Sending…' : uiText('Send feedback', '发送反馈')}
               </Button>
             </footer>
           </form>
@@ -1066,7 +1076,7 @@ function FeedbackDraftDialog({
       {toast && (
         <div className="feedback-toast" role="status" aria-live="polite">
           <Check size={16} aria-hidden="true" />
-          <span>Thanks for your feedback!</span>
+          <span>{uiText('Thanks for your feedback!', '感谢反馈！')}</span>
           <button type="button" aria-label="Dismiss notification" onClick={() => setToast(false)}>
             <X size={16} aria-hidden="true" />
           </button>

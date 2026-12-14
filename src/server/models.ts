@@ -333,6 +333,7 @@ export function createModelService(options: {
   changed?(): void;
 }) {
   const { backend } = options;
+  const platform = !!process.env.NOD_PLATFORM_ORIGIN;
   const store = createDatabaseModelStore({
     database: options.database,
     ownerId: options.ownerId,
@@ -448,6 +449,23 @@ export function createModelService(options: {
   }
   async function reload() {
     const state = await store.read();
+    if (platform) {
+      state.connections = state.connections.filter(
+        (row) => row.managed && row.provider === 'compatible',
+      );
+      const row = state.connections[0];
+      const model = row?.models.find((item) => item.choice.id === options.bootstrap?.model);
+      state.selection =
+        model && row
+          ? {
+              connectionId: row.id,
+              modelId: model.choice.id,
+              effort: defaultEffort(model.choice),
+            }
+          : null;
+      state.routes = {};
+      state.backups = [];
+    }
     rows = state.connections.map(({ credential: saved, ...row }) => {
       const value = row.managed ? options.bootstrap?.credentials[row.provider] : saved;
       const tag = credentialTag(value);
@@ -474,7 +492,7 @@ export function createModelService(options: {
     selection = state.selection;
     routes = state.routes;
     backups = state.backups;
-    checkSelection(state);
+    if (!platform) checkSelection(state);
     options.changed?.();
   }
   function checkSelection(state: ModelState) {
@@ -1440,6 +1458,7 @@ export function createModelService(options: {
       actor: SettingActor = 'owner',
       client?: PoolClient,
     ) {
+      if (platform) throw new ConnectionError('请在平台助手顶部选择模型。');
       const route = modelRouteInput.parse(value);
       const capture = snapshotAnalytics(analytics);
       const changed = await store.change(
@@ -1604,6 +1623,7 @@ export function createModelService(options: {
       });
     },
     async select(input: ModelSelection, actor: SettingActor = 'owner', client?: PoolClient) {
+      if (platform) throw new ConnectionError('请在平台助手顶部选择模型。');
       const value = modelSelectionInput.parse(input);
       checked = undefined;
       const capture = snapshotAnalytics(analytics);
@@ -1747,6 +1767,7 @@ export function createModelService(options: {
       capture?: CaptureAnalytics,
     ) {
       if (capture) analytics = capture;
+      if (platform) return;
       selectionCheck = check;
       if (!initialized) return Promise.resolve();
       return store
@@ -1797,6 +1818,7 @@ export function createModelService(options: {
           });
         });
         routes.get('/api/models', async () => service.view());
+        if (platform) return;
         routes.post('/api/models/keys', async (request) => {
           const { provider, key, ...settings } = keySchema.parse(request.body);
           await service.addKey(provider, key, settings);

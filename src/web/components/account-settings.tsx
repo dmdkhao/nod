@@ -13,6 +13,7 @@ import {
 import { DataSharing } from './data-sharing';
 import { LocalFilesSettings } from './local-files-settings';
 import { ComputerUseSettings } from './computer-use-settings';
+import { platform, uiText } from '../lib/platform';
 import { ModelSettings } from './models';
 import { VoiceSettings } from './voice-settings';
 import { Memory, type MemoryNavigationState } from '../pages/memory';
@@ -310,7 +311,7 @@ export function AccountSettings({
             <aside className="settings-sidebar">
               <header>
                 <h1 id={`${id}-heading`} ref={title} tabIndex={-1}>
-                  Settings
+                  {uiText('Settings', '设置')}
                 </h1>
                 {onReplayOnboarding && (
                   <ActionMenu
@@ -335,35 +336,53 @@ export function AccountSettings({
                   </ActionMenu>
                 )}
               </header>
-              <nav aria-label="Settings categories">
-                {settingsSections.map(({ id: key, label, icon: Icon }) => (
-                  <button
-                    key={key}
-                    type="button"
-                    className="settings-nav-item"
-                    aria-current={section === key ? 'location' : undefined}
-                    onClick={() => {
-                      jump(key, true);
-                      onTabChange?.(label);
-                    }}
-                  >
-                    <Icon size={20} aria-hidden="true" />
-                    <span>{label}</span>
-                    {changed.some((draft) => draft.id.toLowerCase().startsWith(key)) && (
-                      <span className="settings-dirty-dot" aria-label="Unsaved changes" />
-                    )}
-                  </button>
-                ))}
+              <nav aria-label={uiText('Settings categories', '设置分类')}>
+                {settingsSections
+                  .filter((tab) => !platform || tab.id !== 'models')
+                  .map(({ id: key, label, icon: Icon }) => (
+                    <button
+                      key={key}
+                      type="button"
+                      className="settings-nav-item"
+                      aria-current={section === key ? 'location' : undefined}
+                      onClick={() => {
+                        jump(key, true);
+                        onTabChange?.(label);
+                      }}
+                    >
+                      <Icon size={20} aria-hidden="true" />
+                      <span>
+                        {uiText(
+                          label,
+                          {
+                            general: '常规',
+                            notifications: '通知',
+                            models: '模型',
+                            voice: '语音与音频',
+                            memory: '记忆',
+                            computer: '电脑操作',
+                            privacy: '隐私与数据',
+                          }[key],
+                        )}
+                      </span>
+                      {changed.some((draft) => draft.id.toLowerCase().startsWith(key)) && (
+                        <span
+                          className="settings-dirty-dot"
+                          aria-label={uiText('Unsaved changes', '未保存的更改')}
+                        />
+                      )}
+                    </button>
+                  ))}
               </nav>
               <Button
                 className="settings-back"
                 variant="ghost"
                 onClick={() => requestExit(() => onOpenChange(false))}
-                title="Back"
+                title={uiText('Back', '返回')}
                 shortcut="Esc"
               >
                 <ArrowLeft size={18} aria-hidden="true" />
-                Back
+                {uiText('Back', '返回')}
               </Button>
             </aside>
             <div className="settings-main">
@@ -374,42 +393,42 @@ export function AccountSettings({
                       {native.error}
                       {!native.settings && (
                         <Button variant="ghost" size="sm" onClick={() => void native.refresh()}>
-                          Try again
+                          {uiText('Try again', '重试')}
                         </Button>
                       )}
                     </Notice>
                   )}
                   <section className="settings-category" aria-labelledby={`${id}-general`}>
                     <h2 id={`${id}-general`} tabIndex={-1}>
-                      General
+                      {uiText('General', '常规')}
                     </h2>
                     <GeneralPreferences account={account} native={native} desktop={desktop} />
                   </section>
                   <section className="settings-category" aria-labelledby={`${id}-notifications`}>
                     <h2 id={`${id}-notifications`} tabIndex={-1}>
-                      Notifications
+                      {uiText('Notifications', '通知')}
                     </h2>
                     {desktop ? (
                       <section className="account-region">
                         <div className="account-preference-row">
-                          <span>Notifications</span>
+                          <span>{uiText('Notifications', '通知')}</span>
                           <Switch
                             checked={native.settings?.notifications ?? false}
                             disabled={native.busy || !native.settings}
-                            aria-label="Notifications"
+                            aria-label={uiText('Notifications', '通知')}
                             onCheckedChange={(notifications) =>
                               void native.save({ notifications }).catch(() => {})
                             }
                           />
                         </div>
                         <div className="account-preference-row">
-                          <span>Play a sound</span>
+                          <span>{uiText('Play a sound', '播放提示音')}</span>
                           <Switch
                             checked={native.settings?.notificationSound ?? false}
                             disabled={
                               native.busy || !native.settings || !native.settings.notifications
                             }
-                            aria-label="Play a sound"
+                            aria-label={uiText('Play a sound', '播放提示音')}
                             onCheckedChange={(notificationSound) =>
                               void native.save({ notificationSound }).catch(() => {})
                             }
@@ -425,15 +444,17 @@ export function AccountSettings({
                     )}
                     <QuietHours />
                   </section>
-                  <section className="settings-category" aria-labelledby={`${id}-models`}>
-                    <h2 id={`${id}-models`} tabIndex={-1}>
-                      Models
-                    </h2>
-                    <ModelSettings />
-                  </section>
+                  {!platform && (
+                    <section className="settings-category" aria-labelledby={`${id}-models`}>
+                      <h2 id={`${id}-models`} tabIndex={-1}>
+                        Models
+                      </h2>
+                      <ModelSettings />
+                    </section>
+                  )}
                   <section className="settings-category" aria-labelledby={`${id}-voice`}>
                     <h2 id={`${id}-voice`} tabIndex={-1}>
-                      Voice & audio
+                      {uiText('Voice & audio', '语音与音频')}
                     </h2>
                     <VoiceSettings onBusyChange={setVoiceBusy} />
                   </section>
@@ -442,7 +463,7 @@ export function AccountSettings({
                     aria-labelledby={`${id}-memory`}
                   >
                     <h2 id={`${id}-memory`} tabIndex={-1}>
-                      Memory
+                      {uiText('Memory', '记忆')}
                     </h2>
                     <Memory
                       onDone={() => requestExit(() => onOpenChange(false))}
@@ -456,7 +477,7 @@ export function AccountSettings({
                   </section>
                   <section className="settings-category" aria-labelledby={`${id}-computer`}>
                     <h2 id={`${id}-computer`} tabIndex={-1}>
-                      Computer use
+                      {uiText('Computer use', '电脑操作')}
                     </h2>
                     <ComputerUseSettings />
                   </section>
@@ -465,7 +486,7 @@ export function AccountSettings({
                     aria-labelledby={`${id}-privacy`}
                   >
                     <h2 id={`${id}-privacy`} tabIndex={-1}>
-                      Privacy & data
+                      {uiText('Privacy & data', '隐私与数据')}
                     </h2>
                     <DataSharing
                       className="settings-data-sharing"
@@ -474,11 +495,11 @@ export function AccountSettings({
                     />
                     <section className="account-region">
                       <div className="account-preference-row">
-                        <span>Share usage data</span>
+                        <span>{uiText('Share usage data', '共享用量数据')}</span>
                         <Switch
                           checked={account.usageData}
                           disabled={account.saving}
-                          aria-label="Share usage data"
+                          aria-label={uiText('Share usage data', '共享用量数据')}
                           onCheckedChange={(usageData) => {
                             setPrivacyError('');
                             void account.onUsageData(usageData).catch((cause) => {
@@ -488,18 +509,20 @@ export function AccountSettings({
                         />
                       </div>
                       <p className="field-hint">
-                        Share how you use Nod, including your onboarding answers and your email if
-                        you gave it, without your messages or screen recordings.
+                        {uiText(
+                          'Share how you use Nod, including your onboarding answers and your email if you gave it, without your messages or screen recordings.',
+                          '共享使用情况，包括首次设置时的回答和你提供的邮箱地址，不包含消息和屏幕录制。',
+                        )}
                       </p>
                     </section>
                     {account.traces !== undefined && (
                       <section className="account-region">
                         <div className="account-preference-row">
-                          <span>Share conversation traces</span>
+                          <span>{uiText('Share conversation traces', '共享对话跟踪记录')}</span>
                           <Switch
                             checked={account.traces}
                             disabled={account.saving}
-                            aria-label="Share conversation traces"
+                            aria-label={uiText('Share conversation traces', '共享对话跟踪记录')}
                             onCheckedChange={(traces) => {
                               setPrivacyError('');
                               void account.onTraces(traces).catch((cause) => {
@@ -508,9 +531,14 @@ export function AccountSettings({
                             }}
                           />
                         </div>
-                        <p className="field-hint">Help improve replies.</p>
                         <p className="field-hint">
-                          Kept for 14 days. Never used to train AI models.
+                          {uiText('Help improve replies.', '帮助改善回复。')}
+                        </p>
+                        <p className="field-hint">
+                          {uiText(
+                            'Kept for 14 days. Never used to train AI models.',
+                            '保留 14 天，绝不用于训练 AI 模型。',
+                          )}
                         </p>
                       </section>
                     )}
@@ -518,7 +546,7 @@ export function AccountSettings({
                     {desktopRuntimeAvailable() && (
                       <section className="account-region">
                         <div className="account-preference-row">
-                          <span>Remove all data</span>
+                          <span>{uiText('Remove all data', '移除全部数据')}</span>
                           <Button
                             variant="destructive"
                             disabled={busy}
@@ -536,11 +564,14 @@ export function AccountSettings({
                               })
                             }
                           >
-                            Remove all data
+                            {uiText('Remove all data', '移除全部数据')}
                           </Button>
                         </div>
                         <p className="field-hint">
-                          Erase the data on this computer and start setup again.
+                          {uiText(
+                            'Erase the data on this computer and start setup again.',
+                            '清除这台电脑上的数据并重新设置。',
+                          )}
                         </p>
                       </section>
                     )}
@@ -571,10 +602,12 @@ export function AccountSettings({
                   {changes.length > 0 && (
                     <div className="settings-save-actions">
                       <Button variant="ghost" disabled={busy} onClick={() => discardAll(false)}>
-                        Discard
+                        {uiText('Discard', '放弃更改')}
                       </Button>
                       <Button disabled={busy} onClick={() => void saveAll(false)}>
-                        {saving ? 'Saving…' : 'Save changes'}
+                        {saving
+                          ? uiText('Saving…', '正在保存…')
+                          : uiText('Save changes', '保存更改')}
                       </Button>
                     </div>
                   )}
@@ -601,12 +634,14 @@ export function AccountSettings({
           }}
         >
           <DialogTitle ref={reviewTitle} tabIndex={-1}>
-            {exitAction.current ? 'Save your changes?' : 'Unsaved changes'}
+            {exitAction.current
+              ? uiText('Save your changes?', '保存更改吗？')
+              : uiText('Unsaved changes', '未保存的更改')}
           </DialogTitle>
           <DialogDescription>
             {exitAction.current
-              ? 'Review your edits before leaving Settings.'
-              : 'These changes haven’t been saved.'}
+              ? uiText('Review your edits before leaving Settings.', '离开设置前请检查更改。')
+              : uiText('These changes haven’t been saved.', '这些更改尚未保存。')}
           </DialogDescription>
           <dl className="settings-change-list">
             {changes.map((change, index) => (
@@ -630,17 +665,21 @@ export function AccountSettings({
                 exitAction.current = null;
               }}
             >
-              Keep editing
+              {uiText('Keep editing', '继续编辑')}
             </Button>
             <Button
               variant="secondary"
               disabled={busy}
               onClick={() => discardAll(Boolean(exitAction.current))}
             >
-              Discard
+              {uiText('Discard', '放弃更改')}
             </Button>
             <Button disabled={busy} onClick={() => void saveAll(Boolean(exitAction.current))}>
-              {saving ? 'Saving…' : exitAction.current ? 'Save and continue' : 'Save changes'}
+              {saving
+                ? uiText('Saving…', '正在保存…')
+                : exitAction.current
+                  ? uiText('Save and continue', '保存并继续')
+                  : uiText('Save changes', '保存更改')}
             </Button>
           </div>
         </DialogContent>

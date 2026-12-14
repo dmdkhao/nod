@@ -1,3 +1,4 @@
+import { uiText } from '../lib/platform';
 import { useEffect, useRef, useState, type FormEvent, type RefObject } from 'react';
 import type { Connection } from '../../shared/contracts';
 import { errorMessage } from '../lib/api';
@@ -255,7 +256,7 @@ export function AppAccountManager({
           </div>
           {editingName && (
             <form className="app-rename-form" onSubmit={(event) => void saveName(event)}>
-              <Field label="App name">
+              <Field label={uiText('App name', '应用名称')}>
                 <Input
                   ref={renameInput}
                   autoFocus
@@ -280,13 +281,13 @@ export function AppAccountManager({
                   disabled={savingName}
                   onClick={finishRenaming}
                 >
-                  Cancel
+                  {uiText('Cancel', '取消')}
                 </Button>
                 <Button
                   type="submit"
                   disabled={busy || savingName || !name || name === group?.service.name}
                 >
-                  {savingName ? 'Saving…' : 'Save'}
+                  {savingName ? uiText('Saving…', '正在保存…') : uiText('Save', '保存')}
                 </Button>
               </div>
             </form>
@@ -371,7 +372,7 @@ export function AppAccountManager({
               disabled={disconnecting}
               onClick={() => void disconnect()}
             >
-              {disconnecting ? 'Disconnecting…' : 'Disconnect'}
+              {disconnecting ? 'Disconnecting…' : uiText('Disconnect', '断开连接')}
             </Button>
           </div>
         </DialogContent>

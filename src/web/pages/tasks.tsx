@@ -37,6 +37,7 @@ import { formatDateTime, useDateFormat } from '../lib/date-format';
 import { post, errorMessage } from '../lib/api';
 import { ScheduleRow } from './schedule';
 import { ScheduleIdeas } from '../components/schedule-ideas';
+import { platform, uiText } from '../lib/platform';
 import { WorkModel } from '../components/model-choices';
 
 const icons = {
@@ -86,7 +87,11 @@ function TaskActivity({ id }: { id: string }) {
           ) : (
             <span>
               {event.type === 'tool_failed' && (
-                <CircleAlert size={14} aria-label="Failed" className="task-activity-failed" />
+                <CircleAlert
+                  size={14}
+                  aria-label={uiText('Failed', '失败')}
+                  className="task-activity-failed"
+                />
               )}
               {event.parentRunId ? 'Helper · ' : ''}
               {event.summary}
@@ -105,7 +110,7 @@ function TaskCommands({ id }: { id: string }) {
   const commands = data.data?.commands ?? [];
   const [selected, setSelected] = useState<string | null>(null);
   return (
-    <section className="task-commands" aria-label="Workspace commands">
+    <section className="task-commands" aria-label={uiText('Workspace commands', '工作区命令')}>
       <p className="task-commands-where">
         <LockKeyhole size={14} aria-hidden="true" />
         Nod runs these in its isolated workspace. You can view them here.
@@ -260,7 +265,7 @@ export function TaskCard({ task }: { task: Task }) {
               <Clock size={16} aria-hidden="true" />
               <span>
                 {task.closedAt
-                  ? `${task.status === 'cancelled' ? 'Stopped' : 'Finished'} ${formatDateTime(task.closedAt, format)}`
+                  ? `${task.status === 'cancelled' ? uiText('Stopped', '已停止') : uiText('Finished', '已完成')} ${formatDateTime(task.closedAt, format)}`
                   : `Started ${formatDateTime(task.createdAt, format)}`}
               </span>
             </p>
@@ -286,7 +291,7 @@ export function TaskCard({ task }: { task: Task }) {
                 )}
               </ul>
             )}
-            {!closed(task) && task.work && <WorkModel task={task} />}
+            {!platform && !closed(task) && task.work && <WorkModel task={task} />}
             {(task.revision ?? 0) > (task.appliedRevision ?? 0) && !closed(task) && (
               <p className="task-preview-meta">Owner update queued</p>
             )}
@@ -301,7 +306,7 @@ export function TaskCard({ task }: { task: Task }) {
                   }}
                 >
                   <Globe2 size={16} aria-hidden="true" />
-                  Open browser
+                  {uiText('Open browser', '打开浏览器')}
                 </Button>
               ) : (
                 startMessage && (
@@ -314,7 +319,7 @@ export function TaskCard({ task }: { task: Task }) {
                     }}
                   >
                     <MessageSquare size={16} aria-hidden="true" />
-                    Show in chat
+                    {uiText('Show in chat', '在聊天中查看')}
                   </Button>
                 )
               )}
@@ -327,7 +332,9 @@ export function TaskCard({ task }: { task: Task }) {
                   setShowActivity(!showActivity);
                 }}
               >
-                {showActivity ? 'Hide activity' : 'Show activity'}
+                {showActivity
+                  ? uiText('Hide activity', '隐藏活动')
+                  : uiText('Show activity', '显示活动')}
               </Button>
               <Button
                 variant="ghost"
@@ -338,7 +345,9 @@ export function TaskCard({ task }: { task: Task }) {
                   setShowCommands(!showCommands);
                 }}
               >
-                {showCommands ? 'Hide commands' : 'Show commands'}
+                {showCommands
+                  ? uiText('Hide commands', '隐藏命令')
+                  : uiText('Show commands', '显示命令')}
               </Button>
               {!closed(task) && (
                 <Button
@@ -358,7 +367,9 @@ export function TaskCard({ task }: { task: Task }) {
                     }
                   }}
                 >
-                  {stopping ? 'Stopping…' : 'Stop this task'}
+                  {stopping
+                    ? uiText('Stopping…', '正在停止…')
+                    : uiText('Stop this task', '停止任务')}
                 </Button>
               )}
             </div>
@@ -388,7 +399,7 @@ function LoadError({
     <Notice>
       Could not load {what}. {error}{' '}
       <Button variant="ghost" size="sm" disabled={refreshing} onClick={() => void retry()}>
-        {refreshing ? 'Retrying…' : 'Try again'}
+        {refreshing ? uiText('Retrying…', '正在重试…') : uiText('Try again', '重试')}
       </Button>
     </Notice>
   );
@@ -440,14 +451,21 @@ export function Scheduled({
       <header className="page-heading secondary-heading">
         <PageTitle path="/tasks" />
         <div className="secondary-heading-actions">
-          <Button variant="ghost" size="sm" onClick={() => onAsk('Show my rules')}>
-            Rules
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => onAsk(uiText('Show my rules', '查看我的规则'))}
+          >
+            {uiText('Rules', '规则')}
           </Button>
           {!empty && <NewPlan onAsk={onAsk} />}
         </div>
       </header>
       <p className="schedule-computer-note">
-        Scheduled tasks don't run while your computer is off or asleep.
+        {uiText(
+          "Scheduled tasks don't run while your computer is off or asleep.",
+          '本地演示期间，电脑关机或睡眠时定时任务无法运行。',
+        )}
       </p>
       {schedules.error && (
         <LoadError
@@ -466,7 +484,7 @@ export function Scheduled({
         />
       )}
       {!schedules.data ? (
-        schedules.loading && <Pending label="Loading schedules…" />
+        schedules.loading && <Pending label={uiText('Loading schedules…', '正在加载定时任务…')} />
       ) : (
         <>
           {upcoming.length ? (
@@ -486,21 +504,25 @@ export function Scheduled({
                 <CalendarClock size={18} />
               </span>
               <div className="schedule-empty-text">
-                <h2 id="schedule-empty-title">Create your first schedule</h2>
+                <h2 id="schedule-empty-title">
+                  {uiText('Create your first schedule', '创建第一个定时任务')}
+                </h2>
                 <p>
-                  Set up a reminder, a regular summary or a check-in. Nod will help you work out
-                  what to do and when.
+                  {uiText(
+                    'Set up a reminder, a regular summary or a check-in. Nod will help you work out what to do and when.',
+                    '设置提醒、定期总结或例行检查，助手会帮你确定内容和时间。',
+                  )}
                 </p>
               </div>
               <NewPlan onAsk={onAsk} />
             </section>
           ) : (
-            <p className="muted">No upcoming schedules.</p>
+            <p className="muted">{uiText('No upcoming schedules.', '暂无即将执行的定时任务。')}</p>
           )}
           {inactive.length > 0 && (
             <details className="schedule-inactive" ref={inactiveGroup} open={showInactiveByDefault}>
               <summary>
-                Inactive <span>{inactive.length}</span>
+                {uiText('Inactive', '已结束或暂停')} <span>{inactive.length}</span>
                 <ChevronDown size={16} aria-hidden="true" />
               </summary>
               <div className="schedule-list">
@@ -527,7 +549,7 @@ export function Scheduled({
       {finished.length > 0 && (
         <details className="schedule-inactive">
           <summary>
-            Finished <span>{finished.length}</span>
+            {uiText('Finished', '已完成')} <span>{finished.length}</span>
             <ChevronDown size={16} aria-hidden="true" />
           </summary>
           <div className="saved-plan-list">

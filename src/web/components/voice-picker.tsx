@@ -1,3 +1,4 @@
+import { uiText } from '../lib/platform';
 import { useEffect, useId, useRef, useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
 import type { SpeechVoice } from '../../shared/speech';
@@ -201,8 +202,8 @@ export function VoicePicker({
           <span id={`${id}-value`}>
             {value === null
               ? voices.length
-                ? 'Automatic'
-                : 'Choose voice'
+                ? uiText('Automatic', '自动')
+                : uiText('Choose voice', '选择声音')
               : (selected?.name ?? 'Unavailable voice')}
           </span>
           <ChevronDown size={12} />
@@ -234,7 +235,7 @@ export function VoicePicker({
           <ActionMenuSurface
             ref={menu}
             className="voice-choice-menu"
-            aria-label="Choose voice"
+            aria-label={uiText('Choose voice', '选择声音')}
             onKeyDownCapture={(event) => {
               if (event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing)
                 return;
@@ -282,7 +283,7 @@ export function VoicePicker({
                 onClick={() => onChange(null)}
               >
                 <span className="voice-picker-label">
-                  <span>Automatic</span>
+                  <span>{uiText('Automatic', '自动')}</span>
                   <small>Matches the conversation language</small>
                 </span>
                 {value === null && <Check size={16} />}
@@ -368,9 +369,9 @@ export function VoicePicker({
                     >
                       {!downloading && <Download size={14} />}
                       {downloading
-                        ? 'Cancel'
+                        ? uiText('Cancel', '取消')
                         : local.state === 'failed' || preparationError
-                          ? 'Retry'
+                          ? uiText('Retry', '重试')
                           : 'Download'}
                     </ActionMenuItem>
                   )}

@@ -1,3 +1,4 @@
+import { uiText } from '../lib/platform';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   CalendarClock,
@@ -43,11 +44,11 @@ import { WorkspaceCommandDialog, WorkspaceCommandLine } from '../components/work
 const day = 86_400_000;
 const sources: Record<TrustSource, { icon: typeof Zap; label: string }> = {
   chat: { icon: MessageCircle, label: '' },
-  task: { icon: MessageCircle, label: 'Task' },
+  task: { icon: MessageCircle, label: uiText('Task', '任务') },
   started: { icon: ScanSearch, label: 'Task Nod started' },
-  schedule: { icon: CalendarClock, label: 'Schedule' },
+  schedule: { icon: CalendarClock, label: uiText('Schedule', '定时任务') },
   event: { icon: Zap, label: '' },
-  check: { icon: ScanSearch, label: 'Activity check' },
+  check: { icon: ScanSearch, label: uiText('Activity check', '活动检查') },
   resume: { icon: Undo2, label: '' },
 };
 
@@ -115,7 +116,7 @@ function Chart({ month, limit }: { month: TrustView['month']; limit: number | un
         preserveAspectRatio="none"
         role="slider"
         tabIndex={0}
-        aria-label="Daily spending"
+        aria-label={uiText('Daily spending', '每日支出')}
         aria-valuemin={1}
         aria-valuemax={count}
         aria-valuenow={current + 1}
@@ -269,7 +270,7 @@ function MonthlyLimit({
         />
       </label>
       <Button size="sm" type="submit" disabled={busy || !draft}>
-        Save
+        {uiText('Save', '保存')}
       </Button>
       {view.limit && !preparation && (
         <Button
@@ -279,7 +280,7 @@ function MonthlyLimit({
           disabled={busy}
           onClick={() => void save(null)}
         >
-          Remove
+          {uiText('Remove', '移除')}
         </Button>
       )}
       <small>
@@ -325,10 +326,11 @@ function UsageSummary({
   );
   const preparationLimit = view.preparation && (
     <p className="usage-sentence">
-      Automatic preparation has used {money(view.preparation.spentUsd)} of{' '}
+      {uiText('Automatic preparation has used', '自动准备已使用')}{' '}
+      {money(view.preparation.spentUsd)} {uiText('of', '/')}
       <StatementValue
         text={money(view.preparation.monthlyUsd)}
-        label="Monthly preparation allowance"
+        label={uiText('Monthly preparation allowance', '每月自动准备额度')}
       >
         {(close) => (
           <MonthlyLimit
@@ -342,7 +344,9 @@ function UsageSummary({
           />
         )}
       </StatementValue>{' '}
-      this month{view.preparation.reached ? ' and is paused' : ''}.
+      {uiText('this month', '（本月）')}
+      {view.preparation.reached ? uiText(' and is paused', '，已暂停') : ''}
+      {uiText('.', '。')}
       {Boolean(view.preparation.reservedUsd) &&
         ` ${money(view.preparation.reservedUsd!)} is held for requests without a final cost.`}
     </p>
@@ -366,7 +370,7 @@ function UsageSummary({
     <div className="usage-overview">
       {preparationLimit}
       <p className="statement-summary usage-sentence">
-        Your usage is{' '}
+        {uiText('Your usage is', '你的用量为')}{' '}
         <StatementValue
           text={limit || month.spentUsd > 0 ? money(month.spentUsd) : 'nothing'}
           label={`API spending in ${name}`}
@@ -376,16 +380,19 @@ function UsageSummary({
         {limit ? (
           <>
             {' '}
-            of{' '}
-            <StatementValue text={money(limit.monthlyUsd)} label="Monthly limit">
+            {uiText('of', '/')}{' '}
+            <StatementValue
+              text={money(limit.monthlyUsd)}
+              label={uiText('Monthly limit', '每月限额')}
+            >
               {limitForm}
             </StatementValue>
-            {planNote} in {name}
+            {planNote} {uiText('in', '·')} {name}
           </>
         ) : (
           <>
-            {planNote} in {name}, with{' '}
-            <StatementValue text="no monthly limit" label="Monthly limit">
+            {planNote} {uiText('in', '·')} {name}, with{' '}
+            <StatementValue text="no monthly limit" label={uiText('Monthly limit', '每月限额')}>
               {limitForm}
             </StatementValue>
           </>
@@ -561,7 +568,7 @@ function TrustLog({
                       onCommand={setCommandId}
                     />
                   ) : (
-                    <span className="usage-log-pending" aria-label="Loading" />
+                    <span className="usage-log-pending" aria-label={uiText('Loading', '加载中')} />
                   )}
                 </li>
               );
@@ -573,7 +580,7 @@ function TrustLog({
         <Notice>
           {error}{' '}
           <button type="button" onClick={() => setError('')}>
-            Try again
+            {uiText('Try again', '重试')}
           </button>
         </Notice>
       )}
@@ -587,7 +594,7 @@ function TrustLog({
             )
           }
         >
-          Show in chat
+          {uiText('Show in chat', '在聊天中查看')}
         </button>
       )}
       {commandId && <WorkspaceCommandDialog id={commandId} onClose={() => setCommandId(null)} />}
@@ -636,7 +643,7 @@ function TrustRow({
           </span>
         ) : entry.pricing ? (
           <span className="usage-row-cost is-label">
-            {entry.pricing === 'plan' ? 'ChatGPT plan' : 'No price'}
+            {entry.pricing === 'plan' ? 'ChatGPT plan' : uiText('No price', '暂无价格')}
           </span>
         ) : (
           <span />
@@ -772,14 +779,21 @@ function Statement({
     return () => observer.disconnect();
   }, [cutoff, error, hidden, load]);
   if (!rows.length && cutoff === -Infinity)
-    return <p className="statement-empty">Your activity and the models used will show up here.</p>;
+    return (
+      <p className="statement-empty">
+        {uiText(
+          'Your activity and the models used will show up here.',
+          '这里会显示你的活动及所用模型。',
+        )}
+      </p>
+    );
   const days = new Map<string, typeof rows>();
   for (const row of rows) {
     const label = formatDayLabel(row.at, format);
     days.set(label, [...(days.get(label) ?? []), row]);
   }
   return (
-    <section className="vault-days" aria-label="Activity">
+    <section className="vault-days" aria-label={uiText('Activity', '活动')}>
       {[...days].map(([label, items]) => (
         <div key={label} className="vault-day">
           <h4>{label}</h4>
@@ -800,7 +814,7 @@ function Statement({
         <Notice>
           {error}{' '}
           <button type="button" onClick={() => void load()}>
-            Try again
+            {uiText('Try again', '重试')}
           </button>
         </Notice>
       ) : cutoff > -Infinity ? (
@@ -808,7 +822,7 @@ function Statement({
           {loading && (
             <>
               <LoaderCircle size={16} className="spin" aria-hidden="true" />
-              <span>Loading activity…</span>
+              <span>{uiText('Loading activity…', '正在加载活动…')}</span>
             </>
           )}
         </div>
@@ -835,13 +849,13 @@ function SessionStatement({
   const page = usePageData<TrustPage>(`/api/trust/entries?session=${session}`);
   const none = useMemo(() => ({ ...vault, entries: [], next: undefined }), [vault]);
   if (page.error) return <Notice>{page.error}</Notice>;
-  if (!page.data) return <Loading label="Opening usage…" />;
+  if (!page.data) return <Loading label={uiText('Opening usage…', '正在打开用量…')} />;
   return (
     <>
       <p className="usage-filter">
         One task or run.{' '}
         <button type="button" onClick={onClear}>
-          Show all
+          {uiText('Show all', '显示全部')}
         </button>
       </p>
       <Statement
@@ -913,7 +927,7 @@ export function Usage({ hidden = false }: { hidden?: boolean }) {
             }
           >
             <Download size={16} aria-hidden="true" />
-            Export
+            {uiText('Export', '导出')}
           </Button>
         </div>
       </header>
@@ -952,7 +966,7 @@ export function Usage({ hidden = false }: { hidden?: boolean }) {
       ) : error ? (
         <Notice>{error}</Notice>
       ) : (
-        <Loading label="Opening usage…" />
+        <Loading label={uiText('Opening usage…', '正在打开用量…')} />
       )}
     </div>
   );

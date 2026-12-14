@@ -1,3 +1,4 @@
+import { uiText } from '../lib/platform';
 import { useState } from 'react';
 import { KeepOutList } from './keep-out-list';
 import { Button, Notice, Switch } from './ui';
@@ -38,14 +39,19 @@ export function ComputerUseSettings() {
       <section className="account-region">
         <Notice>{loadError}</Notice>
         <Button variant="secondary" size="sm" onClick={() => void refresh()}>
-          Try again
+          {uiText('Try again', '重试')}
         </Button>
       </section>
     ) : null;
   if (!data.available)
     return (
       <section className="account-region">
-        <p className="field-hint">Computer use works in the Nod desktop app.</p>
+        <p className="field-hint">
+          {uiText(
+            'Computer use works in the Nod desktop app.',
+            '电脑操作功能只在 Nod 桌面应用中提供。',
+          )}
+        </p>
       </section>
     );
 
@@ -121,7 +127,7 @@ export function ComputerUseSettings() {
                   disabled={busy}
                   onClick={() => void save(() => post<Status>(`${path}/permission`, { which }))}
                 >
-                  Allow
+                  {uiText('Allow', '允许')}
                 </Button>
               )}
             </div>

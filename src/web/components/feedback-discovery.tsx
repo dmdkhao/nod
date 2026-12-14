@@ -1,3 +1,4 @@
+import { uiText } from '../lib/platform';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { Bug, X } from './icons';
@@ -86,7 +87,7 @@ export function FeedbackLauncher({
         onClick={onFeedback}
       >
         <Bug size={16} aria-hidden="true" />
-        Report bug
+        {uiText('Report bug', '报告问题')}
       </Button>
       {onDismissDiscovery &&
         createPortal(

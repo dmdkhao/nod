@@ -1,3 +1,4 @@
+import { uiText } from '../lib/platform';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link2 } from './icons';
 import { api, errorMessage } from '../lib/api';
@@ -73,12 +74,17 @@ export function ManualMcpDialog({
             <Link2 size={24} aria-hidden="true" />
           </span>
           <div>
-            <DialogTitle>Connect an MCP server</DialogTitle>
-            <DialogDescription>Add a server to use its tools in Nod.</DialogDescription>
+            <DialogTitle>{uiText('Connect an MCP server', '连接 MCP 服务器')}</DialogTitle>
+            <DialogDescription>
+              {uiText(
+                'Add a server to use its tools in Nod.',
+                '添加服务器，即可在助手中使用它的工具。',
+              )}
+            </DialogDescription>
           </div>
         </div>
         <form onSubmit={(event) => void submit(event)} autoComplete="off">
-          <Field label="Name">
+          <Field label={uiText('Name', '名称')}>
             <Input
               name="name"
               placeholder="My workspace"
@@ -87,7 +93,7 @@ export function ManualMcpDialog({
               disabled={saving}
             />
           </Field>
-          <Field label="Server URL">
+          <Field label={uiText('Server URL', '服务器地址')}>
             <Input
               name="endpoint"
               placeholder="https://example.com/mcp"
@@ -97,7 +103,7 @@ export function ManualMcpDialog({
               disabled={saving}
             />
           </Field>
-          <Field label="Authentication">
+          <Field label={uiText('Authentication', '身份验证')}>
             <select
               className="input"
               name="auth"
@@ -105,9 +111,11 @@ export function ManualMcpDialog({
               onChange={(event) => setAuth(event.target.value)}
               disabled={saving}
             >
-              <option value="oauth">Sign in through your browser</option>
-              <option value="bearer">Access token</option>
-              <option value="x-api-key">API key</option>
+              <option value="oauth">
+                {uiText('Sign in through your browser', '通过浏览器登录')}
+              </option>
+              <option value="bearer">{uiText('Access token', '访问令牌')}</option>
+              <option value="x-api-key">{uiText('API key', 'API 密钥')}</option>
             </select>
           </Field>
           {auth === 'oauth' && (
@@ -117,12 +125,12 @@ export function ManualMcpDialog({
                 onChange={(event) => setClientIdRequired(event.target.checked)}
                 disabled={saving}
               />
-              <span>This server requires a client ID</span>
+              <span>{uiText('This server requires a client ID', '此服务器需要客户端 ID')}</span>
             </label>
           )}
           {error && <Notice>{error}</Notice>}
           <Button type="submit" disabled={saving}>
-            {saving ? 'Checking server…' : 'Continue'}
+            {saving ? uiText('Checking server…', '正在检查服务器…') : uiText('Continue', '继续')}
           </Button>
         </form>
       </DialogContent>

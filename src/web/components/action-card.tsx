@@ -1,3 +1,4 @@
+import { uiText } from '../lib/platform';
 import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { ApprovalState, MessageApproval } from '../../shared/contracts';
 import { errorMessage } from '../lib/api';
@@ -105,7 +106,7 @@ function useApproval(approval: MessageApproval, disabled: boolean, onAnswer?: An
       if (!mounted.current) return;
       if (sent === 'unavailable') setError('This can no longer be answered here.');
       else if (sent) setAnswered(approved ? 'working' : 'declined');
-      else setError('Your answer could not be sent. Try again.');
+      else setError(uiText('Your answer could not be sent. Try again.', '未能提交回复，请重试。'));
     } catch (cause) {
       if (mounted.current) setError(errorMessage(cause));
     } finally {
@@ -136,17 +137,17 @@ function ApprovalStatus({
       {state === 'declined' && <X size={16} aria-hidden="true" />}
       {state === 'working'
         ? sends
-          ? 'Sending…'
-          : 'Working…'
+          ? uiText('Sending…', '正在发送…')
+          : uiText('Working…', '正在处理…')
         : state === 'done'
           ? sends
-            ? 'Sent'
-            : 'Done'
+            ? uiText('Sent', '已发送')
+            : uiText('Done', '已完成')
           : state === 'declined'
-            ? 'Cancelled'
+            ? uiText('Cancelled', '已取消')
             : notRun
-              ? 'Not run'
-              : 'Expired'}
+              ? uiText('Not run', '未执行')
+              : uiText('Expired', '已过期')}
     </span>
   );
 }
@@ -156,7 +157,7 @@ function UncertainNote({ app }: { app: string }) {
     <div className="action-card-note" role="status">
       <p className="action-card-note-title">
         <AlertCircle size={16} aria-hidden="true" />
-        May have run
+        {uiText('May have run', '可能已执行')}
       </p>
       <p>
         {app || 'The app'} didn’t confirm it, and Nod won’t retry it. Check {app || 'the app'}{' '}
@@ -241,22 +242,28 @@ export function ApprovalChoiceCard({
               }}
             >
               <ChoiceBadge index={index} />
-              <ChoiceCopy label={stopping && index === 2 ? 'Stopping…' : label} />
+              <ChoiceCopy
+                label={stopping && index === 2 ? uiText('Stopping…', '正在停止…') : label}
+              />
             </button>
           ))}
         </div>
       ) : (
-        <div className="choice-card-list" role="group" aria-label="Your answer">
+        <div
+          className="choice-card-list"
+          role="group"
+          aria-label={uiText('Your answer', '你的回复')}
+        >
           <div className="choice-card-row choice-card-chosen">
             {(ended || state !== 'expired') && <ChoiceBadge index={chosen} on />}
             <ChoiceCopy
               label={
                 ended
-                  ? 'Task stopped'
+                  ? uiText('Task stopped', '任务已停止')
                   : state === 'expired'
                     ? approval.failure
-                      ? 'Not run'
-                      : 'Expired'
+                      ? uiText('Not run', '未执行')
+                      : uiText('Expired', '已过期')
                     : rows[chosen]!
               }
             />
@@ -314,7 +321,7 @@ export function ApprovalCard({ approval, disabled = false, onAnswer, children }:
               aria-disabled={locked}
               onClick={() => void answer(false, refusal)}
             >
-              {refusal}
+              {refusal === 'Cancel' ? uiText('Cancel', '取消') : refusal}
             </Button>
             <Button
               type="button"
@@ -322,7 +329,7 @@ export function ApprovalCard({ approval, disabled = false, onAnswer, children }:
               aria-disabled={locked}
               onClick={() => void answer(true, verb)}
             >
-              {verb}
+              {verb === 'Create' ? uiText('Create', '创建') : verb}
             </Button>
           </div>
         ) : state === 'uncertain' ? (

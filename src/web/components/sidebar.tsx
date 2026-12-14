@@ -1,3 +1,4 @@
+import { uiText } from '../lib/platform';
 import { type Ref, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { LayoutGrid, Moon, Settings, Sun } from './icons';
 import { BrandMark } from './brand';
@@ -45,7 +46,7 @@ export function Sidebar({
           : 'Checking unread messages'
         : `${unreadCount} unread ${unreadCount === 1 ? 'message' : 'messages'}`;
   const chatLabel = [
-    'Chat',
+    uiText('Chat', '聊天'),
     unreadCount || unreadPending ? unreadLabel : null,
     presence === 'waiting' ? 'waiting for you' : presence === 'working' ? 'Nod is working' : null,
   ]
@@ -202,7 +203,7 @@ export function Sidebar({
     };
   }, [mac, desktop]);
   return (
-    <aside className="sidebar" aria-label="Sidebar">
+    <aside className="sidebar" aria-label={uiText('Sidebar', '侧边栏')}>
       <div className="sidebar-header">
         <a
           href="/"
@@ -218,7 +219,11 @@ export function Sidebar({
           <span>Nod</span>
         </a>
       </div>
-      <nav className="main-nav" aria-label="Main navigation" id="sidebar-navigation">
+      <nav
+        className="main-nav"
+        aria-label={uiText('Main navigation', '主导航')}
+        id="sidebar-navigation"
+      >
         <ul
           onKeyDown={(event) => {
             if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
@@ -310,7 +315,7 @@ export function Sidebar({
           type="button"
           ref={mobileTrigger}
           className="mobile-menu-trigger"
-          aria-label="Navigation menu"
+          aria-label={uiText('Navigation menu', '导航菜单')}
           aria-haspopup="dialog"
           aria-expanded={mobileMenuOpen}
           onClick={() => setMobileMenuOpen(true)}
@@ -320,14 +325,14 @@ export function Sidebar({
         <dialog
           ref={mobileSheet}
           className="mobile-sheet"
-          aria-label="Navigation menu"
+          aria-label={uiText('Navigation menu', '导航菜单')}
           onClose={closeMobileMenu}
           onClick={(event) => {
             if (event.target === event.currentTarget) closeMobileMenu();
           }}
         >
           <div className="mobile-sheet-body" tabIndex={-1}>
-            <nav className="mobile-sections" aria-label="Sections">
+            <nav className="mobile-sections" aria-label={uiText('Sections', '分区')}>
               {sidebarItems.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -383,7 +388,7 @@ export function Sidebar({
                     }}
                   >
                     <Settings size={20} aria-hidden="true" />
-                    <span>Settings</span>
+                    <span>{uiText('Settings', '设置')}</span>
                   </button>
                 </div>
               </>
@@ -415,7 +420,7 @@ export function Sidebar({
               onDismiss={account.onTeamBotsDismiss}
             />
             <Tooltip
-              content="Settings"
+              content={uiText('Settings', '设置')}
               shortcut={desktop ? shortcutLabel(',', mac) : undefined}
               side="right"
               forceOpen={hints}
@@ -423,13 +428,13 @@ export function Sidebar({
               <button
                 type="button"
                 className={`nav-link ${path.startsWith('/settings') ? 'nav-link-active' : ''}`}
-                aria-label="Settings"
+                aria-label={uiText('Settings', '设置')}
                 aria-current={path.startsWith('/settings') ? 'page' : undefined}
                 aria-keyshortcuts={desktop ? `${mac ? 'Meta' : 'Control'}+,` : undefined}
                 onClick={(event) => account.onSettings('General', event.currentTarget)}
               >
                 <Settings size={20} solid={path.startsWith('/settings')} aria-hidden="true" />
-                <span className="nav-label">Settings</span>
+                <span className="nav-label">{uiText('Settings', '设置')}</span>
               </button>
             </Tooltip>
           </>

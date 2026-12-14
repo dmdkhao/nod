@@ -1,3 +1,4 @@
+import { uiText } from './lib/platform';
 import {
   lazy,
   Suspense,
@@ -223,7 +224,7 @@ function Workspace({
       className={`app-shell ${collapsed ? 'sidebar-collapsed' : ''} ${entering ? 'shell-entering' : ''} ${settingsPage(path) ? 'settings-open' : ''}`}
     >
       <a href="#workspace" className="skip-link">
-        Skip to content
+        {uiText('Skip to content', '跳到正文')}
       </a>
       {desktopSettingsAvailable() && <DesktopToolbar actionsRef={setToolbarActions} />}
       {!settingsPage(path) && (
@@ -290,7 +291,7 @@ function Workspace({
                 <div className="initial-loading">
                   <Notice>{error}</Notice>
                   <Button variant="outline" onClick={() => void refresh()}>
-                    Try again
+                    {uiText('Try again', '重试')}
                   </Button>
                 </div>
               ) : (
@@ -323,10 +324,10 @@ function Workspace({
               !preparedWorkId(path) &&
               !sidebarItems.some((item) => item.path === path) && (
                 <div className="empty-state">
-                  <h1>This page isn’t here.</h1>
+                  <h1>{uiText('This page isn’t here.', '页面不存在。')}</h1>
                   <Button variant="outline" onClick={() => navigate('/')}>
                     <ArrowLeft size={16} />
-                    Back to chat
+                    {uiText('Back to chat', '返回聊天')}
                   </Button>
                 </div>
               )}
@@ -585,9 +586,9 @@ function AuthenticatedApp({
     <>
       {!allowed ? (
         <main className="empty-state">
-          <h1>This page isn’t here.</h1>
+          <h1>{uiText('This page isn’t here.', '页面不存在。')}</h1>
           <Button variant="outline" onClick={() => navigate('/')}>
-            Back to chat
+            {uiText('Back to chat', '返回聊天')}
           </Button>
         </main>
       ) : path === '/browser' ? (
@@ -607,7 +608,7 @@ function AuthenticatedApp({
           <Payment key={payment[1]} id={payment[1]} />
         </Suspense>
       ) : onboarding ? (
-        <Suspense fallback={<SetupProgress title="Opening Nod…" />}>
+        <Suspense fallback={<SetupProgress title={uiText('Opening Nod…', '正在打开助手…')} />}>
           <Onboarding
             user={session.user!}
             onFeedback={openFeedback}
@@ -790,22 +791,23 @@ function AccountApp({
                   void sessionState.refresh();
                 }}
               >
-                Back to chat
+                {uiText('Back to chat', '返回聊天')}
               </Button>
             )}
             <Button variant="outline" onClick={() => void sessionState.refresh()}>
-              Try again
+              {uiText('Try again', '重试')}
             </Button>
           </div>
         </main>
       );
-  if (sessionState.loading) return <SetupProgress title="Opening Nod…" />;
+  if (sessionState.loading)
+    return <SetupProgress title={uiText('Opening Nod…', '正在打开助手…')} />;
   if (!session?.user || !session.settings)
     return (
       <main className="initial-loading">
         <Notice>{sessionState.error || 'Nod could not be opened.'}</Notice>
         <Button variant="outline" onClick={() => void sessionState.refresh()}>
-          Try again
+          {uiText('Try again', '重试')}
         </Button>
       </main>
     );
